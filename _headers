@@ -12,3 +12,5 @@
   Cache-Control: public, max-age=31536000, immutable
 /explicaciones.js
   Cache-Control: public, max-age=31536000, immutable
+/temas.js
+  Cache-Control: public, max-age=31536000, immutable

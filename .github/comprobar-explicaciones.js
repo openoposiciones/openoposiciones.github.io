@@ -1,6 +1,6 @@
 // Comprobación de cada PR del repositorio de la web (lo copia scripts/web.py; ver CLAUDE.md).
 // Uso: CAMBIADOS="<archivos cambiados, uno por línea>" node .github/comprobar-explicaciones.js
-// Falla si el PR cambia algo que no sea explicaciones.js o si explicaciones.js no está bien.
+// Falla si el PR cambia algo que no sea explicaciones.js o temas.js, o si alguno de los dos no está bien.
 const fs = require("fs");
 const vm = require("vm");
 
@@ -13,9 +13,9 @@ const cargar = (archivo, nombre) => {
 
 // 1. solo explicaciones.js
 const cambiados = (process.env.CAMBIADOS || "").split("\n").map(s => s.trim()).filter(Boolean);
-const otros = cambiados.filter(f => f !== "explicaciones.js");
+const otros = cambiados.filter(f => f !== "explicaciones.js" && f !== "temas.js");
 if (otros.length) {
-  fallos.push(`El PR solo puede cambiar explicaciones.js, y también cambia: ${otros.join(", ")}. ` +
+  fallos.push(`El PR solo puede cambiar explicaciones.js y temas.js, y también cambia: ${otros.join(", ")}. ` +
     "Esos archivos se generan en el repositorio privado y se sobrescriben al publicar: " +
     "describe el cambio en la descripción del PR y lo aplica el mantenedor.");
 }
@@ -47,6 +47,35 @@ if (E) {
     else if (/<\/?[a-z][^>]*>/i.test(t)) fallos.push(`explicación con HTML (se mostraría tal cual): ${id}`);
   }
   console.log(`explicaciones.js: ${Object.keys(E).length} explicaciones, ${ids.size} preguntas en el banco`);
+}
+
+// 4. temas.js: {id: n.º de tema del temario oficial}, ids que existen y temas de 1 a 50
+const B = cargar("banco.js", "BANCO");
+const idsB = new Set(B.q.map(r => r[0]));
+const general = new Set(B.q.filter(r => r[6] === 1).map(r => r[0]));
+const nTemas = (B.temario || []).length || 50;
+let T = null;
+try {
+  T = cargar("temas.js", "TEMAS_Q");
+  if (!T || typeof T !== "object" || Array.isArray(T)) { fallos.push("temas.js no define window.TEMAS_Q como objeto"); T = null; }
+} catch (e) {
+  fallos.push(`temas.js no se puede cargar (error de sintaxis): ${e.message}`);
+}
+if (T) {
+  const claves = [...fs.readFileSync("temas.js", "utf8").matchAll(/"([^"\n]+)"\s*:/g)].map(m => m[1]);
+  const vistas = new Set();
+  for (const k of claves) {
+    if (vistas.has(k)) fallos.push(`temas.js: id repetido: ${k}`);
+    vistas.add(k);
+  }
+  let genMal = 0;
+  for (const [id, n] of Object.entries(T)) {
+    if (!idsB.has(id)) fallos.push(`temas.js: id que no está en banco.js: ${id}`);
+    if (!Number.isInteger(n) || n < 1 || n > nTemas) fallos.push(`temas.js: ${id} tiene un tema que no existe: ${JSON.stringify(n)} (de 1 a ${nTemas})`);
+    else if (general.has(id) && n > 7) genMal++;
+  }
+  if (genMal) console.log(`AVISO: ${genMal} preguntas de parte general con un tema de la parte específica (8–50): revísalas`);
+  console.log(`temas.js: ${Object.keys(T).length} de ${idsB.size} preguntas clasificadas`);
 }
 
 if (cambiados.length) console.log(`Archivos cambiados: ${cambiados.join(", ")}`);

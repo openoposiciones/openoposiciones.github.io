@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=cfde563792" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=cfde563792">
+<link rel="icon" href="iconos/favicon-32.png?v=4387c50e19" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=4387c50e19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -147,6 +147,7 @@ ol.ops button:disabled { cursor: default; opacity: 1; }
 .veredicto { font-weight: 500; font-size: 17px; }
 .veredicto.ok { color: var(--ok); } .veredicto.mal { color: var(--mal); } .veredicto.blanco { color: var(--aviso); }
 .fuentes { font-size: 14px; color: var(--tinta-2); }
+table.temas tr.grupo th { text-align: left; padding-top: 12px; font-size: 13px; color: var(--tinta-2); font-weight: 600; }
 .explica { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; }
 .nota-preg { margin: 6px 0 10px; font-size: 14px; color: var(--tinta-2); font-style: italic; }
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -243,14 +244,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=cfde563792" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=4387c50e19" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=cfde563792" alt="">
+    <img src="iconos/icono-192.png?v=4387c50e19" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -272,8 +273,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=cfde563792"></script>
+<script src="banco.js?v=4387c50e19"></script>
 <script src="explicaciones.js?v=b3167cc832"></script>
+<script src="temas.js?v=e720e5aa99"></script>
 <script>
 (() => {
   const B = window.BANCO;
@@ -282,6 +284,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const Q = B.q.map(r => ({ id: r[0], en: r[1], op: r[2], c: r[3], caso: r[4] >= 0 ? B.casos[r[4]] : "", tema: r[5], gen: r[6] === 1, f: r[7], rel: r[8] || 0, nota: r[9] || "" }));
+  // Temas: los del temario oficial del SERMAS (B.temario, y el de cada pregunta en temas.js = {id: n.º}) en cuanto casi
+  // todo el banco tiene el suyo; mientras tanto, las categorías de siempre (B.temas). Las que falten: «Sin clasificar».
+  const TQ = window.TEMAS_Q || {};
+  const OFICIAL = (B.temario || []).length > 0 && Q.filter(q => TQ[q.id]).length >= Q.length * 0.95;
+  const TEMAS = OFICIAL ? Object.fromEntries([...B.temario.map(([n, t]) => ["t" + n, `Tema ${n} · ${t}`]), ["sc", "Sin clasificar"]]) : B.temas;
+  const GENERAL = new Set(OFICIAL ? B.temario.filter(t => t[2]).map(t => "t" + t[0]) : []);
+  if (OFICIAL) Q.forEach(q => { q.tema = TQ[q.id] ? "t" + TQ[q.id] : "sc"; });
   const EX = B.ex.map(e => ({ serv: e[0], fecha: e[1], turno: e[2], id: e[3], anio: (String(e[1]).match(/\d{4}/) || [""])[0] }));
 
   // organismo corto para el filtro
@@ -374,7 +383,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const filtrar = (f = filtro) => {
     const t = norm(f.texto.trim());
     return Q.filter(q => {
-      if (f.tema && q.tema !== f.tema) return false;
+      if (f.tema && TEMAS[f.tema] && q.tema !== f.tema) return false;
       if (!f.general && q.gen) return false;
       if (f.nuevas && est.q[q.id]) return false;
       if (f.fallos && !fallada(q.id)) return false;
@@ -387,7 +396,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   };
   const activos = (f = filtro) => {
     const a = [];
-    if (f.tema) a.push(B.temas[f.tema] || f.tema);
+    if (f.tema && TEMAS[f.tema]) a.push(TEMAS[f.tema]);
     if (f.org) a.push(f.org);
     if (f.desde !== SIN_FILTRO.desde || f.hasta !== SIN_FILTRO.hasta) a.push(f.desde === f.hasta ? f.desde : `${f.desde}–${f.hasta}`);
     if (f.texto.trim()) a.push(`«${f.texto.trim()}»`);
@@ -401,7 +410,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // ---------- tarjeta de pregunta ----------
   function tarjeta(q, cab, extra = "") {
     return `<article class="preg" aria-live="polite">
-      <div class="preg-cab"><span>${cab}</span><span class="chip">${esc(B.temas[q.tema] || "Otros")}</span></div>
+      <div class="preg-cab"><span>${cab}</span><span class="chip">${esc(TEMAS[q.tema] || "Otros")}</span></div>
       ${q.caso ? `<details class="caso" open><summary>Caso práctico</summary>${esc(q.caso)}</details>` : ""}
       <div class="enun">${esc(q.en)}</div>
       <ol class="ops">${q.op.map((o, k) => `<li><button type="button" data-k="${k}"><span class="l">${L[k]})</span><span>${esc(o)}</span></button></li>`).join("")}</ol>
@@ -452,7 +461,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       ${volver}
       <h2>Filtrar</h2>
       <div class="filtros">
-        <label class="campo" for="f-tema">Tema<select id="f-tema">${opciones(Object.entries(B.temas), filtro.tema, "Todos")}</select></label>
+        <label class="campo" for="f-tema">Tema<select id="f-tema">${opciones(Object.entries(TEMAS), TEMAS[filtro.tema] ? filtro.tema : "", "Todos")}</select></label>
         <label class="campo" for="f-org">Convocatoria<select id="f-org">${opciones(ORGS.map(o => [o, o]), filtro.org, "Todas")}</select></label>
         <div class="campo">Años<div class="dos"><select id="f-desde" aria-label="Desde">${opciones(ANIOS.map(a => [a, a]), filtro.desde)}</select><span>a</span><select id="f-hasta" aria-label="Hasta">${opciones(ANIOS.map(a => [a, a]), filtro.hasta)}</select></div></div>
         <label class="campo" for="f-texto">Palabra<input type="search" id="f-texto" placeholder="Kabat, escoliosis, TENS…" value="${esc(filtro.texto)}"></label>
@@ -570,12 +579,23 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
 
   // ---------- progreso ----------
+  // tabla «Por temas»: con el temario oficial, en su orden y separada en parte general y específica; si no, de más a menos preguntas
+  function filasTemas(porTema) {
+    const fila = ([t, v]) => `<tr><td>${esc(TEMAS[t] || t)}</td><td class="n">${v[1]}/${v[0]}<span class="mini" aria-hidden="true"><i style="width:${v[0] ? 100 * v[1] / v[0] : 0}%"></i></span></td><td class="n">${v[3] ? Math.round(100 * v[2] / v[3]) + " %" : "–"}</td></tr>`;
+    const filas = Object.entries(porTema);
+    if (!OFICIAL) return filas.sort((x, y) => y[1][0] - x[1][0]).map(fila).join("");
+    const grupo = (titulo, fs) => fs.length ? `<tr class="grupo"><th colspan="3">${titulo}</th></tr>` + fs.map(fila).join("") : "";
+    return grupo("Parte general", filas.filter(([t]) => GENERAL.has(t))) + grupo("Parte específica", filas.filter(([t]) => t !== "sc" && !GENERAL.has(t)))
+      + grupo("Sin clasificar", filas.filter(([t]) => t === "sc"));
+  }
+
   function progreso() {
     // solo las preguntas que siguen en el banco (las quitadas, p. ej. con la clave corregida, no cuentan)
     const mias = Q.map(q => est.q[q.id]).filter(Boolean);
     const vistas = mias.length;
     let ac = 0, tot = 0; mias.forEach(r => { ac += r[1]; tot += r[0]; });
     const porTema = {};
+    if (OFICIAL) Object.keys(TEMAS).forEach(t => { if (t !== "sc") porTema[t] = [0, 0, 0, 0]; });   // los 50, aunque alguno tenga pocas
     Q.forEach(q => { const t = porTema[q.tema] || (porTema[q.tema] = [0, 0, 0, 0]); t[0]++; const r = est.q[q.id]; if (r) { t[1]++; t[2] += r[1]; t[3] += r[0]; } });
     const fallos = Q.filter(q => toca(q.id)).length;
     pantalla(`<section class="panel">
@@ -587,7 +607,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         <div class="dato"><span class="v">${num(fallos)}</span><span class="k">para repasar hoy</span></div>
       </div>
       <details><summary>Por temas</summary><div class="tabla-env"><table class="temas"><thead><tr><th>Tema</th><th class="n">Vistas</th><th class="n">Aciertos</th></tr></thead><tbody>
-      ${Object.entries(porTema).sort((x, y) => y[1][0] - x[1][0]).map(([t, v]) => `<tr><td>${esc(B.temas[t] || t)}</td><td class="n">${v[1]}/${v[0]}<span class="mini" aria-hidden="true"><i style="width:${100 * v[1] / v[0]}%"></i></span></td><td class="n">${v[3] ? Math.round(100 * v[2] / v[3]) + " %" : "–"}</td></tr>`).join("")}
+      ${filasTemas(porTema)}
       </tbody></table></div></details>
       ${avisoProgreso()}
       <div class="acciones"><button class="sec" id="borrar" type="button">Borrar mi progreso</button><span class="nota" id="borrar-nota"></span></div>
