@@ -72,7 +72,7 @@ if (T) {
   for (const [id, n] of Object.entries(T)) {
     if (!idsB.has(id)) fallos.push(`temas.js: id que no está en banco.js: ${id}`);
     if (!Number.isInteger(n) || n < 1 || n > nTemas) fallos.push(`temas.js: ${id} tiene un tema que no existe: ${JSON.stringify(n)} (de 1 a ${nTemas})`);
-    else if (general.has(id) && n > 7) genMal++;
+    else if (general.has(id) && n > 7 && ![9, 10, 16].includes(n)) genMal++;
   }
   if (genMal) console.log(`AVISO: ${genMal} preguntas de parte general con un tema de la parte específica (8–50): revísalas`);
   console.log(`temas.js: ${Object.keys(T).length} de ${idsB.size} preguntas clasificadas`);

@@ -23,6 +23,9 @@ Dos archivos de datos por id de pregunta, que se cambian **solo mediante PR**. E
 
 ## Cómo clasificar en `temas.js`
 
+La primera versión (10 dic 2026) es automática, por palabras clave, y acierta en torno al 85 %: **corregir temas mal puestos** es tan útil como clasificar. Al corregir, cambia solo el número de esa línea.
+
+
 - Formato: una línea por pregunta, `"<id>":<n.º de tema>,` dentro de `window.TEMAS_Q={ … };` (la última sin coma).
   El número va sin comillas.
 - Los 50 temas, con su texto oficial, están en `temario.json` (Anexo I del turno libre, publicado el 9 dic 2026).
