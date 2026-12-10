@@ -1,6 +1,6 @@
 // Generado por scripts/web.py. Cambia de versión con cada publicación y descarta la caché anterior.
-const CACHE = "openoposiciones-a72cfc98dc-a1f040b3c7-c0f16d3a55";
-const PRECACHE = ["./", "index.html", "banco.js?v=a72cfc98dc", "explicaciones.js?v=a1f040b3c7", "temas.js?v=c0f16d3a55", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=a72cfc98dc", "iconos/favicon-32.png", "iconos/favicon-32.png?v=a72cfc98dc", "iconos/icono-192.png", "iconos/icono-192.png?v=a72cfc98dc", "iconos/icono-512.png", "iconos/icono-512.png?v=a72cfc98dc"];
+const CACHE = "openoposiciones-a72cfc98dc-27a2e408fd-c0f16d3a55";
+const PRECACHE = ["./", "index.html", "banco.js?v=a72cfc98dc", "explicaciones.js?v=27a2e408fd", "temas.js?v=c0f16d3a55", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=a72cfc98dc", "iconos/favicon-32.png", "iconos/favicon-32.png?v=a72cfc98dc", "iconos/icono-192.png", "iconos/icono-192.png?v=a72cfc98dc", "iconos/icono-512.png", "iconos/icono-512.png?v=a72cfc98dc"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
