@@ -311,8 +311,16 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // Repaso espaciado por días (como Anki, simplificado). Cada pregunta vista guarda:
   // [vistas, aciertos, fallos seguidos, nº de respuesta de la última vez, día en que toca repasarla, intervalo en días, nº de respuesta a partir de la que vuelve un fallo]
   // Fallo: vuelve a las ~10 preguntas; al acertarla, mañana. Acierto: 3 días la primera vez y después 7, 30, 90, 180… días.
+  // Un acierto en un repaso adelantado (antes de su día) no sube de escalón.
   const HOY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   const ESCALERA = [1, 3, 7, 30, 90, 180];
+  // Fecha del examen («AAAA-MM-DD»; vacía = sin tope). Mientras no haya pasado, ningún repaso se aleja más de 1/5
+  // de los días que faltan (mínimo 2): así todo lo aprendido vuelve a salir poco antes del examen. Es solo un cálculo
+  // al leer: no cambia lo guardado, y al pasar la fecha (o al quitarla) cada pregunta sigue su escalera donde estaba.
+  const EXAMEN = "";
+  const DIA_EXAMEN = /^\d{4}-\d{2}-\d{2}$/.test(EXAMEN) ? Date.UTC(+EXAMEN.slice(0, 4), +EXAMEN.slice(5, 7) - 1, +EXAMEN.slice(8, 10)) / 86400000 : 0;
+  // día en que toca repasar una pregunta acertada (r[4] es el día según la escalera; r[4] - r[5], el último repaso)
+  const vence = r => { const ultimo = r[4] - r[5], falta = DIA_EXAMEN - ultimo; return falta > 0 ? ultimo + Math.min(r[5], Math.max(2, Math.round(falta / 5))) : r[4]; };
   Object.values(est.q).forEach(r => { if (r.length < 7) { const f = r[2] > 0; r[3] = r[3] || 0; r[4] = HOY() + (f ? 0 : 3); r[5] = f ? 0 : 3; r[6] = 0; } }); // progreso de antes
   const anotar = (id, ok) => {
     const nueva = !est.q[id];
@@ -321,10 +329,12 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     r[0]++;
     if (ok) {
       r[1]++;
-      const deFallo = r[2] > 0, antes = r[5] || 0;
+      const deFallo = r[2] > 0, antes = r[5] || 0, adelantado = !deFallo && !nueva && vence(r) > HOY();
       r[2] = 0;
-      r[5] = deFallo ? 1 : nueva ? 3 : (ESCALERA.find(d => d > antes) || antes * 2);
-      r[4] = HOY() + r[5];
+      if (!adelantado) {
+        r[5] = deFallo ? 1 : nueva ? 3 : (ESCALERA.find(d => d > antes) || antes * 2);
+        r[4] = HOY() + r[5];
+      }
     } else {
       r[2]++; r[5] = 0; r[4] = HOY() + 1; r[6] = est.n + 10;
     }
@@ -333,7 +343,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   };
   const fallada = id => est.q[id] && est.q[id][2] > 0;
   // le toca hoy: un fallo que ya puede volver o un repaso con fecha de hoy o anterior
-  const toca = id => { const r = est.q[id]; return !!r && (r[2] > 0 ? (est.n || 0) >= (r[6] || 0) : r[4] <= HOY()); };
+  const toca = id => { const r = est.q[id]; return !!r && (r[2] > 0 ? (est.n || 0) >= (r[6] || 0) : vence(r) <= HOY()); };
 
   // ---------- utilidades ----------
   const fuenteTxt = q => q.f.map(([i, n]) => { const e = EX[i]; return `${esc(e.serv)} · ${esc(e.fecha)}${e.turno && e.turno !== "-" ? " · " + esc(e.turno) : ""} · pregunta ${n}`; }).join("<br>");
@@ -478,7 +488,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
 
   // ---------- estudiar: preguntas sin fin ----------
-  // Orden: 1) fallos que ya pueden volver (a las ~10 preguntas); 2) repasos de hoy, mezclados con nuevas (2 de cada 3, repaso);
+  // Orden: 1) fallos que ya pueden volver (a las ~10 preguntas); 2) repasos de hoy (los más atrasados primero);
   // 3) nuevas, de más a menos relevantes; 4) sin nada pendiente, las que peor llevas.
   // alAzar: las nuevas y los repasos salen al azar, sin el orden de relevancia.
   // f: filtro de la sesión (desde «Filtrar» o un favorito); sin él, todo el banco.
@@ -497,9 +507,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const listos = fallos.filter(q => libre(q) && n >= (R(q)[6] || 0));
       if (listos.length) return listos.sort((a, b) => R(a)[6] - R(b)[6])[0];
       if (f.fallos) { const l = fallos.filter(libre); return fallos.length ? azar(l.length ? l : fallos) : null; }
-      const repasos = pool.filter(q => libre(q) && R(q) && R(q)[2] === 0 && R(q)[4] <= hoy);
+      const repasos = pool.filter(q => libre(q) && R(q) && R(q)[2] === 0 && vence(R(q)) <= hoy);
+      if (repasos.length) return alAzar ? azar(repasos) : repasos.sort((a, b) => vence(R(a)) - vence(R(b)) || b.rel - a.rel)[0];
       const nueva = nuevaSig();
-      if (repasos.length && (!nueva || Math.random() < 2 / 3)) return alAzar ? azar(repasos) : repasos.sort((a, b) => R(a)[4] - R(b)[4] || b.rel - a.rel)[0];
       if (nueva) return nueva;
       const resto = pool.filter(libre);
       if (!resto.length) return azar(pool);
@@ -519,7 +529,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       if (!q) return final();
       recientes.push(q.id); if (recientes.length > 8) recientes.shift();
       const r = est.q[q.id];
-      const marca = !r ? "Nueva" : r[2] > 0 ? "La fallaste" : r[4] <= HOY() ? "Repaso" : "Repaso adelantado";
+      const marca = !r ? "Nueva" : r[2] > 0 ? "La fallaste" : vence(r) <= HOY() ? "Repaso" : "Repaso adelantado";
       pantalla(`<section class="panel">
         <div class="barra"><button type="button" class="enlace" id="terminar">← Terminar</button><span class="nota">${hechas ? `${aciertos} de ${hechas} bien` : ""}</span></div>
         ${tarjeta(q, marca, `<div id="tras" hidden></div>`)}
