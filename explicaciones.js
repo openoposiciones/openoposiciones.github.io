@@ -4507,7 +4507,7 @@ window.EXPLICACIONES={
 "1a94b506d3c7":"El diagrama de Pareto sirve justo para priorizar problemas (el 20% de causas que da el 80% del efecto). Por eso es la D (la incorrecta).",
 "eb5ddf3287a3":"Según la plantilla (Viladot), Kallabis, Stagnara y Milwaukee se usan en escoliosis; el corsé de Vidal no. Por eso es la C.",
 "2a0788ec5a54":"La gran oscilación lateral del tronco con caída de la pelvis contralateral (Trendelenburg) es típica de la luxación congénita de cadera. Por eso es la C.",
-"45edf006f08d":"La amputación de Gritti es supracondílea, justo por encima de la rodilla; Syme es en el tobillo. Por eso es la C.",
+"45edf006f08d":"La amputación de Gritti es supracondílea, justo por encima de la rodilla; Syme es en el tobillo. Por eso es la A.",
 "2b7e833b439a":"Tiempo = energía / potencia: 4 J / 0,05 W = 80 segundos. Por eso es la C.",
 "133e461142a2":"La Trabert es galvánica interrumpida; con 20 mA en 10 cm² y su ciclo de trabajo da unos 0,56 mA/cm², por encima del límite seguro de 0,15. Por eso es la A.",
 "e84f1dedd519":"En la CIF los códigos de una persona son interdependientes e interrelacionados, no independientes. Por eso es la C (la excepción).",
