@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=48782c55a9" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=48782c55a9">
+<link rel="icon" href="iconos/favicon-32.png?v=a18b155865" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=a18b155865">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -148,6 +148,7 @@ ol.ops button:disabled { cursor: default; opacity: 1; }
 .veredicto.ok { color: var(--ok); } .veredicto.mal { color: var(--mal); } .veredicto.blanco { color: var(--aviso); }
 .fuentes { font-size: 14px; color: var(--tinta-2); }
 .explica { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; }
+.nota-preg { margin: 6px 0 10px; font-size: 14px; color: var(--tinta-2); font-style: italic; }
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .progreso { height: 3px; background: var(--relleno); border-radius: 2px; overflow: hidden; }
 .progreso i { display: block; height: 100%; background: var(--acento); }
@@ -242,14 +243,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=48782c55a9" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=a18b155865" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=48782c55a9" alt="">
+    <img src="iconos/icono-192.png?v=a18b155865" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -271,7 +272,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=48782c55a9"></script>
+<script src="banco.js?v=a18b155865"></script>
 <script src="explicaciones.js?v=4139303187"></script>
 <script>
 (() => {
@@ -280,7 +281,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const L = "ABCDE";
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const Q = B.q.map(r => ({ id: r[0], en: r[1], op: r[2], c: r[3], caso: r[4] >= 0 ? B.casos[r[4]] : "", tema: r[5], gen: r[6] === 1, f: r[7], rel: r[8] || 0 }));
+  const Q = B.q.map(r => ({ id: r[0], en: r[1], op: r[2], c: r[3], caso: r[4] >= 0 ? B.casos[r[4]] : "", tema: r[5], gen: r[6] === 1, f: r[7], rel: r[8] || 0, nota: r[9] || "" }));
   const EX = B.ex.map(e => ({ serv: e[0], fecha: e[1], turno: e[2], id: e[3], anio: (String(e[1]).match(/\d{4}/) || [""])[0] }));
 
   // organismo corto para el filtro
@@ -543,7 +544,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         hechas++; if (ok) aciertos++;
         anotar(q.id, ok);
         const t = $("#tras"); t.hidden = false;
-        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div>${EXPL[q.id] ? `<p class="explica">${esc(EXPL[q.id])}</p>` : ""}<details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
+        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div>${EXPL[q.id] ? `<p class="explica">${esc(EXPL[q.id])}</p>` : ""}${q.nota ? `<p class="nota-preg">${esc(q.nota)}</p>` : ""}<details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
         $("#sig").hidden = false; $("#sig").focus({ preventScroll: true });
       };
       btns.forEach(b => b.addEventListener("click", () => responder(+b.dataset.k)));
