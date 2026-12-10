@@ -147,6 +147,7 @@ ol.ops button:disabled { cursor: default; opacity: 1; }
 .veredicto { font-weight: 500; font-size: 17px; }
 .veredicto.ok { color: var(--ok); } .veredicto.mal { color: var(--mal); } .veredicto.blanco { color: var(--aviso); }
 .fuentes { font-size: 14px; color: var(--tinta-2); }
+.explica { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; }
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .progreso { height: 3px; background: var(--relleno); border-radius: 2px; overflow: hidden; }
 .progreso i { display: block; height: 100%; background: var(--acento); }
@@ -271,9 +272,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 </div>
 
 <script src="banco.js?v=6bf8282195"></script>
+<script src="explicaciones.js?v=e1"></script>
 <script>
 (() => {
   const B = window.BANCO;
+  const EXPL = window.EXPLICACIONES || {};
   const L = "ABCDE";
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -530,7 +533,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         hechas++; if (ok) aciertos++;
         anotar(q.id, ok);
         const t = $("#tras"); t.hidden = false;
-        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div><details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
+        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div>${EXPL[q.id] ? `<p class="explica">${esc(EXPL[q.id])}</p>` : ""}<details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
         $("#sig").hidden = false; $("#sig").focus({ preventScroll: true });
       };
       btns.forEach(b => b.addEventListener("click", () => responder(+b.dataset.k)));
