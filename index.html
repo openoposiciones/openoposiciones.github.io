@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=52e065b88b" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=52e065b88b">
+<link rel="icon" href="iconos/favicon-32.png?v=4d361fdce7" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=4d361fdce7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -244,14 +244,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=52e065b88b" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=4d361fdce7" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=52e065b88b" alt="">
+    <img src="iconos/icono-192.png?v=4d361fdce7" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -273,8 +273,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=52e065b88b"></script>
-<script src="explicaciones.js?v=9320191a2d"></script>
+<script src="banco.js?v=4d361fdce7"></script>
+<script src="explicaciones.js?v=a1f040b3c7"></script>
 <script src="temas.js?v=e720e5aa99"></script>
 <script>
 (() => {
@@ -867,7 +867,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     : COMUNES.has(clave.toLowerCase()) ? "Esa contraseña es de las más usadas y se adivina enseguida: elige otra."
     : clave.toLowerCase() === usuario ? "La contraseña no puede ser igual que el usuario." : "";
   const ERR = {
-    red: "No hay conexión. Inténtalo de nuevo.", "no-existe": "No existe ningún usuario con ese nombre.", mal: "Contraseña incorrecta.",
+    red: "No hay conexión. Inténtalo de nuevo.", "no-existe": "No existe ninguna cuenta con ese usuario.", mal: "Contraseña incorrecta.",
     existe: "Ese usuario ya existe: elige otro.", bloqueada: "Demasiados intentos. Espera unos minutos y vuelve a probar.",
   };
   const ocupado = (b, txt) => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = txt; };
