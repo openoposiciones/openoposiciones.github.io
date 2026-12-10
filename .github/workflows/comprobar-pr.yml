@@ -1,0 +1,22 @@
+# Generado por scripts/web.py (ver CLAUDE.md). Cada PR solo puede cambiar explicaciones.js, y bien.
+name: Comprobar PR
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Solo explicaciones.js, y que esté bien
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # la comprobación de main, no la que traiga el PR
+          git show "$BASE_SHA:.github/comprobar-explicaciones.js" > "$RUNNER_TEMP/comprobar.js" 2>/dev/null \
+            || cp .github/comprobar-explicaciones.js "$RUNNER_TEMP/comprobar.js"
+          CAMBIADOS="$(git diff --name-only "$BASE_SHA"...HEAD)" node "$RUNNER_TEMP/comprobar.js"

@@ -9,4 +9,5 @@ Test gratuito con preguntas oficiales de exámenes de oposición de Fisioterapia
 
 Web independiente, sin relación con el SERMAS ni con ninguna administración. Las respuestas son las de la plantilla oficial de cada tribunal, sin revisar.
 
-Este repositorio solo contiene la web ya generada (HTML, JavaScript y las preguntas en `banco.js`).
+Este repositorio solo contiene la web ya generada (HTML, JavaScript y las preguntas en `banco.js`). Lo único que se
+cambia aquí, mediante PR, es `explicaciones.js`: ver `CLAUDE.md`.
