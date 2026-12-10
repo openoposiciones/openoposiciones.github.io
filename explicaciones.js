@@ -2069,4 +2069,5 @@ window.EXPLICACIONES={
 "632516a05d4e":"Las fibras tipo I son lentas, no de contracción rápida. Por eso la incorrecta es la B.",
 "37948352e62b":"La «liacina» no es una proteína del sarcómero; titina, actina y tropomiosina sí. Por eso es la A.",
 "0853c7d2a3f1":"El deltoides anterior flexiona y rota internamente, así que se estira con extensión y rotación externa. Por eso es la D."
+
 };
