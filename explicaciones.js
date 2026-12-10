@@ -2286,7 +2286,7 @@ window.EXPLICACIONES={
 "e32de10decbb":"RULA evalúa posturas (miembro superior). NIOSH y Snook valoran cargas y Fanger el confort térmico. Por eso es la A.",
 "84120912b892":"Por la ley del coseno, cuanto más inclinado incide el haz, menos intensidad llega. La lámpara se pone a unos 40–60 cm y hay que proteger los ojos. Por eso es la A.",
 "0413e68eadb5":"El frío reduce el metabolismo tisular, la velocidad de conducción y la extensibilidad del colágeno, y causa vasoconstricción inicial. Por eso es la D.",
-"b7a88bbb50f6":"La ola de estrave (delante) y la estela (detrás) son factores hidrodinámicos, del cuerpo en movimiento; la presión hidrostática es hidrostática. Por eso es la A.",
+"b7a88bbb50f6":"La ola de estrave (delante) y la estela (detrás) son factores hidrodinámicos, del cuerpo en movimiento; la presión hidrostática no lo es. Por eso es la A.",
 "00031ad10be3":"Bad Ragaz: ejercicio contra resistencia con patrones de movimiento (tipo FNP) en supino con flotadores (anillos). La A es Halliwick y la C es Ai Chi. Por eso es la B.",
 "92344e257288":"Para relajar (inhibir) un músculo, el vendaje se pone con el músculo estirado: el tibial posterior se estira con flexión dorsal y eversión. Por eso es la C.",
 "d992a2c53d8f":"El vendaje funcional está indicado en lesiones parciales como la rotura de fibras; no en roturas completas, fracturas ni grandes edemas. Por eso es la C.",
