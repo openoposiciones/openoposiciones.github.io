@@ -1,6 +1,6 @@
 // Generado por scripts/web.py. Cambia de versión con cada publicación y descarta la caché anterior.
-const CACHE = "openoposiciones-1c750e3228-cceac37ba2";
-const PRECACHE = ["./", "index.html", "banco.js?v=1c750e3228", "explicaciones.js?v=cceac37ba2", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=1c750e3228", "iconos/favicon-32.png", "iconos/favicon-32.png?v=1c750e3228", "iconos/icono-192.png", "iconos/icono-192.png?v=1c750e3228", "iconos/icono-512.png", "iconos/icono-512.png?v=1c750e3228"];
+const CACHE = "openoposiciones-a2af9d8ac6-b3167cc832";
+const PRECACHE = ["./", "index.html", "banco.js?v=a2af9d8ac6", "explicaciones.js?v=b3167cc832", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=a2af9d8ac6", "iconos/favicon-32.png", "iconos/favicon-32.png?v=a2af9d8ac6", "iconos/icono-192.png", "iconos/icono-192.png?v=a2af9d8ac6", "iconos/icono-512.png", "iconos/icono-512.png?v=a2af9d8ac6"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });

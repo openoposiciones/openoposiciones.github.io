@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=1c750e3228" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=1c750e3228">
+<link rel="icon" href="iconos/favicon-32.png?v=a2af9d8ac6" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=a2af9d8ac6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -243,14 +243,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=1c750e3228" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=a2af9d8ac6" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=1c750e3228" alt="">
+    <img src="iconos/icono-192.png?v=a2af9d8ac6" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -272,8 +272,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=1c750e3228"></script>
-<script src="explicaciones.js?v=cceac37ba2"></script>
+<script src="banco.js?v=a2af9d8ac6"></script>
+<script src="explicaciones.js?v=b3167cc832"></script>
 <script>
 (() => {
   const B = window.BANCO;
@@ -308,6 +308,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const CLAVE = "banco-fisio-ope-v1";
   let est = { q: {}, sims: [], n: 0, reinicio: 0 };   // reinicio: cuándo se pulsó «Borrar mi progreso» (para los demás dispositivos)
   try { est = Object.assign(est, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
+  // preguntas unidas en el banco (B.alias = {id viejo: id que queda}): el progreso del viejo pasa al que queda
+  // (si están los dos, se queda el más respondido)
+  const unirAlias = e => { Object.entries(B.alias || {}).forEach(([viejo, queda]) => { const r = e.q[viejo]; if (!r) return;
+    const s = e.q[queda]; if (!s || r[0] > s[0]) e.q[queda] = r; delete e.q[viejo]; }); return e; };
+  unirAlias(est);
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(est)); } catch (e) {} sinc.marcar(); };
   // Repaso espaciado por días (como Anki, simplificado). Cada pregunta vista guarda:
   // [vistas, aciertos, fallos seguidos, nº de respuesta de la última vez, día en que toca repasarla, intervalo en días, nº de respuesta a partir de la que vuelve un fallo]
@@ -691,7 +696,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const remoto = await desempaquetar(await cripto.descifrar(await cripto.llaveDatos(deB64(ses.k)), datos));
     if (remoto.app !== "openoposiciones") throw Object.assign(new Error("datos"), { tipo: "servidor" });
     const m = mezclar(paquete(), remoto);
-    est = m.est; favs = m.favs; filtro = m.filtro; filtroT = m.t;
+    est = unirAlias(m.est); favs = m.favs; filtro = m.filtro; filtroT = m.t;
     try { localStorage.setItem(CLAVE, JSON.stringify(est)); localStorage.setItem(CLAVE + "-fav", JSON.stringify(favs)); localStorage.setItem(CLAVE + "-f", JSON.stringify(filtro)); localStorage.setItem(CLAVE + "-ft", filtroT); } catch (e) {}
     if ($("#vista .inicio")) inicio();   // que el inicio enseñe lo que llega de otros dispositivos
     return JSON.stringify([m.est, m.favs]) !== JSON.stringify([remoto.est, remoto.favs]);
