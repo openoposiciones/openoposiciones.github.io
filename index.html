@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=6baea503c2" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=6baea503c2">
+<link rel="icon" href="iconos/favicon-32.png?v=c8b839b2ac" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=c8b839b2ac">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -90,6 +90,13 @@ button.grande.prim { background: var(--acento); color: var(--sobre-acento); }
 button.grande.sec { background: var(--relleno); color: var(--tinta); }
 button.grande.sec:active { background: var(--relleno-2); }
 .mas { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; }
+.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.atajos button { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 14px 14px 15px; border: 0; border-radius: 14px; background: var(--relleno); color: var(--tinta); font: 500 17px/1.2 var(--f-texto); text-align: left; cursor: pointer; }
+.atajos button:active { background: var(--relleno-2); }
+.atajos button svg { color: var(--acento); }
+.atajos button.destacado { background: var(--acento-suave); }
+.atajos .sub { font: 400 14px/1.3 var(--f-texto); color: var(--tinta-2); }
+.atajos .sub b { color: var(--acento); font-weight: 500; }
 button.enlace { font: 400 17px var(--f-texto); color: var(--acento); background: none; border: 0; padding: 6px 0; cursor: pointer; }
 .volver { justify-self: start; margin-left: -2px; }
 /* filtros favoritos */
@@ -250,14 +257,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=6baea503c2" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=c8b839b2ac" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=6baea503c2" alt="">
+    <img src="iconos/icono-192.png?v=c8b839b2ac" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -279,7 +286,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=6baea503c2"></script>
+<script src="banco.js?v=c8b839b2ac"></script>
 <script src="explicaciones.js?v=27a2e408fd"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -377,9 +384,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   $("#cifras").innerHTML = `<span class="objetivo">OPE SERMAS 2026</span><span>${num(Q.length)} preguntas oficiales</span>`;
   $("#generado").textContent = `Banco generado el ${new Date(B.generado).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}.`;
 
-  // ---------- filtros: solo para estudiar desde «Filtrar» o desde un favorito (Estudiar y al azar usan todo el banco) ----------
+  // ---------- filtros: solo para estudiar desde «Estudio personalizado» o desde un favorito (Estudiar y al azar usan todo el banco) ----------
   const SIN_FILTRO = { tema: "", org: "", desde: ANIOS[0], hasta: ANIOS[ANIOS.length - 1], texto: "", nuevas: false, fallos: false, general: true };
-  let filtro = { ...SIN_FILTRO };   // el que se está editando en «Filtrar» (se recuerda)
+  let filtro = { ...SIN_FILTRO };   // el que se está editando en «Estudio personalizado» (se recuerda)
   try { Object.assign(filtro, JSON.parse(localStorage.getItem(CLAVE + "-f") || "{}")); } catch (e) {}
   let filtroT = +(localStorage.getItem(CLAVE + "-ft") || 0);   // cuándo cambió el filtro (al mezclar dispositivos gana el último)
   const guardarFiltro = () => { filtroT = Date.now(); try { localStorage.setItem(CLAVE + "-f", JSON.stringify(filtro)); localStorage.setItem(CLAVE + "-ft", filtroT); } catch (e) {} sinc.marcar(); };
@@ -431,7 +438,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const volver = `<button type="button" class="enlace volver" id="volver">← Inicio</button>`;
   const enlazarVolver = () => $("#volver") && $("#volver").addEventListener("click", inicio);
 
-  // ---------- inicio: Estudiar y Filtrar ----------
+  // ---------- inicio: Estudiar y Estudio personalizado ----------
   function inicio() {
     // solo las preguntas que siguen en el banco (las quitadas, p. ej. con la clave corregida, no cuentan)
     const mias = Q.map(q => est.q[q.id]).filter(Boolean);
@@ -445,10 +452,10 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       ${avisoInicio(vistas)}
       <button type="button" class="grande prim" id="estudiar">Estudiar<span>${nt ? `tus ${num(nt)} repasos de hoy y preguntas nuevas` : "primero tus fallos y lo que más cae en el SERMAS"}</span></button>
       <button type="button" class="grande sec" id="ir-azar">Estudiar al azar<span>${SINC && !sinc.ses ? "recomendado si no tienes cuenta" : "preguntas de todo el banco, sin orden"}</span></button>
-      <button type="button" class="grande sec" id="filtrar">Filtrar<span>personaliza tu estudio</span></button>
+      <button type="button" class="grande sec" id="filtrar">Estudio personalizado</button>
       ${favs.length ? `<div class="favs" aria-label="Filtros favoritos">${favs.map((f, i) => { const m = filtrar(f).length;
         return `<div class="fav-fila"><button type="button" class="fav" data-i="${i}"${m ? "" : " disabled"}><span class="estrella" aria-hidden="true">★</span><span class="fav-n">${esc(activos(f).join(" · "))}</span><span class="fav-c">${num(m)}</span></button><button type="button" class="fav-x" data-i="${i}" aria-label="Quitar de favoritos">×</button></div>`; }).join("")}</div>` : ""}
-      <p class="mas"><button type="button" class="enlace" id="ir-prog">Mi progreso</button></p>
+      ${CLASIF ? atajos() : `<p class="mas"><button type="button" class="enlace" id="ir-prog">Mi progreso</button></p>`}
     </section>`);
     $("#estudiar").addEventListener("click", () => estudiar());
     $("#ir-azar").addEventListener("click", () => estudiar(true));
@@ -460,13 +467,33 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       favs.splice(+b.dataset.i, 1); guardarFavs(); inicio();
     }));
     $("#ir-prog").addEventListener("click", progreso);
+    if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", clasificacion);
+  }
+  // inicio con clasificación: «Mi progreso» y «Clasificación» como dos botones, el segundo con tu puesto de la semana
+  const I_PROG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>`;
+  const I_COPA = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg>`;
+  function semanaMadrid() {   // como el servidor: lunes a domingo, hora de Madrid
+    const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return Math.floor((Date.parse(f + "T00:00:00Z") / 86400000 + 3) / 7);
+  }
+  function atajos() {
+    const s = sinc.ses;
+    let sub = "esta semana";
+    if (s && est.clasif && est.clasif.dentro) {
+      let v = null; try { v = JSON.parse(localStorage.getItem(CLAVE + "-clasif-puesto") || "null"); } catch (e) {}
+      sub = v && v.id === s.id && v.semana === semanaMadrid() ? `vas <b>${num(v.puesto)}.º</b> esta semana` : "esta semana";
+    }
+    return `<div class="atajos">
+      <button type="button" id="ir-prog">${I_PROG}Mi progreso<span class="sub">por temas</span></button>
+      <button type="button" class="destacado" id="ir-clasif-ini">${I_COPA}Clasificación<span class="sub">${sub}</span></button>
+    </div>`;
   }
 
   // ---------- filtrar ----------
   function filtrarVista() {
     pantalla(`<section class="panel">
       ${volver}
-      <h2>Filtrar</h2>
+      <h2>Estudio personalizado</h2>
       <div class="filtros">
         <label class="campo" for="f-tema">Tema<select id="f-tema">${opciones(Object.entries(TEMAS), TEMAS[filtro.tema] ? filtro.tema : "", "Todos")}</select></label>
         <label class="campo" for="f-org">Convocatoria<select id="f-org">${opciones(ORGS.map(o => [o, o]), filtro.org, "Todas")}</select></label>
@@ -515,7 +542,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // Orden: 1) fallos que ya pueden volver (a las ~10 preguntas); 2) repasos de hoy (los más atrasados primero);
   // 3) nuevas, de más a menos relevantes; 4) sin nada pendiente, las que peor llevas.
   // alAzar: las nuevas y los repasos salen al azar, sin el orden de relevancia.
-  // f: filtro de la sesión (desde «Filtrar» o un favorito); sin él, todo el banco.
+  // f: filtro de la sesión (desde «Estudio personalizado» o un favorito); sin él, todo el banco.
   function estudiar(alAzar = false, f = SIN_FILTRO) {
     const pool = barajar(filtrar(f)).sort((a, b) => b.rel - a.rel);
     if (!pool.length) return inicio();
@@ -615,7 +642,6 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         <div class="dato"><span class="v">${tot ? Math.round(100 * ac / tot) : 0} %</span><span class="k">aciertos</span></div>
         <div class="dato"><span class="v">${num(fallos)}</span><span class="k">para repasar hoy</span></div>
       </div>
-      ${tarjetaClasif()}
       <details open><summary>Por temas</summary><div class="tabla-env"><table class="temas"><thead><tr><th>Tema</th><th class="n">Vistas</th><th class="n">Aciertos</th></tr></thead><tbody>
       ${filasTemas(porTema)}
       </tbody></table></div></details>
@@ -628,7 +654,6 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar."; return; }
       est = { q: {}, sims: [], n: 0, reinicio: Date.now(), ...(est.clasif ? { clasif: est.clasif } : {}) }; guardar(); progreso();
     });
-    if ($("#ir-clasif")) $("#ir-clasif").addEventListener("click", clasificacion);
   }
 
   // ---------- cuenta opcional: el progreso guardado y en varios dispositivos ----------
@@ -1137,9 +1162,6 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     } catch (e) {}
   }
 
-  function tarjetaClasif() {
-    return CLASIF && ses ? `<div class="aviso-copia"><b>Clasificación</b><br>Compara tu ritmo con el de otras personas que preparan la OPE.<br><button type="button" class="enlace" id="ir-clasif">Ver la clasificación</button></div>` : "";
-  }
   function bloqueClasif() {
     if (!CLASIF) return "";
     return `<div class="bloque"><h3>Clasificación</h3>
@@ -1152,13 +1174,26 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 
   let clPeriodo = "semana", clOrden = "puntos", clVez = 0;
   function clasificacion() {
-    if (!CLASIF || !ses) return inicio();
+    if (!CLASIF) return inicio();
+    if (!ses) return sinCuentaClasif();
     clPeriodo = "semana"; clOrden = "puntos";
     if (dentro()) return tablaClasif();
     formAlias();
     // por si ya se entró en otro dispositivo y aún no ha llegado aquí
     const vez = ++clVez;
     verClasif("semana", "puntos").then(d => { if (d.dentro && vez === clVez && $("#cl-form")) { ponerClasif(d.alias); tablaClasif(); } }).catch(() => {});
+  }
+
+  function sinCuentaClasif() {
+    pantalla(`<section class="panel">${volver}<h2>Clasificación</h2>
+      <p>Compara cada semana tu ritmo con el de otras personas que preparan la OPE: preguntas respondidas, aciertos y puntos, como en el examen.</p>
+      <p class="nota">Para entrar necesitas una cuenta. Es gratis y sin email ni datos personales: inventa un usuario. Además, tu progreso queda guardado y lo puedes usar en el móvil y el ordenador.</p>
+      <p class="nota">En la clasificación solo se ve un alias que eliges tú.</p>
+      <div class="acciones"><button type="button" class="prim" id="cl-cuenta">Crear cuenta</button><button type="button" class="sec" id="cl-tengo">Ya tengo cuenta</button></div>
+    </section>`);
+    enlazarVolver();
+    $("#cl-cuenta").addEventListener("click", () => cuenta());
+    $("#cl-tengo").addEventListener("click", () => { cuenta(); const b = $('.pestanas button[data-m="entrar"]'); if (b) b.click(); });
   }
 
   function formAlias(cambiar) {
