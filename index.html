@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=4925af04ae" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=4925af04ae">
+<link rel="icon" href="iconos/favicon-32.png?v=db996ffa39" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=db996ffa39">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -257,14 +257,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=4925af04ae" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=db996ffa39" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=4925af04ae" alt="">
+    <img src="iconos/icono-192.png?v=db996ffa39" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -286,7 +286,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=4925af04ae"></script>
+<script src="banco.js?v=db996ffa39"></script>
 <script src="explicaciones.js?v=27a2e408fd"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -1252,7 +1252,6 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       <div id="cl-resumen"><p class="nota">Cargando…</p></div>
       ${pestanas("cuatro", "o", clOrden, [["puntos", "Puntos"], ["resp", "Respondidas"], ["ac", "Aciertos"], ["pct", "% aciertos"]])}
       <div id="cl-tabla" class="tabla-env"></div>
-      <p class="letra-peq">Puntos = aciertos − fallos ÷ 3, como en el examen. La semana empieza el lunes.</p>
       <p class="letra-peq"><button type="button" class="enlace" id="cl-alias-b">Cambiar alias</button> · <button type="button" class="enlace" id="cl-salir">Salir de la clasificación</button> <span class="nota" id="cl-nota"></span></p>
     </section>`);
     enlazarVolver();
