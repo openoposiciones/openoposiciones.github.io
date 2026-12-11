@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=a72cfc98dc" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=a72cfc98dc">
+<link rel="icon" href="iconos/favicon-32.png?v=6baea503c2" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=6baea503c2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -204,6 +204,12 @@ form.bloque { margin: 0; }
 button.peligro { background: var(--mal-suave); color: var(--mal); }
 .letra-peq { font-size: 14px; color: var(--tinta-2); margin: 0; }
 .letra-peq a { color: var(--acento); text-decoration: none; }
+.pestanas.cuatro { grid-template-columns: repeat(4, auto); }
+.pestanas.cuatro button { font-size: 14px; padding: 8px 4px; }
+table.clasif { font-size: 14px; }
+table.clasif th.n { text-align: right; }
+table.clasif td.al { overflow-wrap: anywhere; }
+table.clasif tr.yo td { background: var(--acento-suave); font-weight: 500; }
 
 /* plegables y pie */
 details > summary { cursor: pointer; color: var(--tinta-2); font-size: 15px; padding: 4px 0; }
@@ -244,14 +250,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=a72cfc98dc" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=6baea503c2" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=a72cfc98dc" alt="">
+    <img src="iconos/icono-192.png?v=6baea503c2" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -273,7 +279,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=a72cfc98dc"></script>
+<script src="banco.js?v=6baea503c2"></script>
 <script src="explicaciones.js?v=27a2e408fd"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -314,6 +320,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // Servidor de la cuenta opcional (sinc/worker.js). Vacío = sin cuentas: la app solo guarda en el navegador.
   // scripts/web.py pone aquí la dirección publicada.
   const SINC = "https://openoposiciones-sinc.openoposiciones-sinc.workers.dev";
+  const CLASIF = true;   // clasificación opcional (la activa scripts/web.py)
   const CLAVE = "banco-fisio-ope-v1";
   let est = { q: {}, sims: [], n: 0, reinicio: 0 };   // reinicio: cuándo se pulsó «Borrar mi progreso» (para los demás dispositivos)
   try { est = Object.assign(est, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
@@ -538,8 +545,10 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         <h2>${hechas ? "Buen trabajo" : "Sin respuestas"}</h2>
         ${hechas ? `<div class="resumen"><div class="dato"><span class="v">${aciertos}/${hechas}</span><span class="k">aciertos</span></div><div class="dato"><span class="v">${Math.round(100 * aciertos / hechas)} %</span><span class="k">en esta sesión</span></div></div>` : ""}
         ${f.nuevas || f.fallos ? `<p class="nota">${f.fallos ? "Ya no te quedan fallos con estos filtros." : "Ya has visto todas las preguntas con estos filtros."}</p>` : ""}
+        <p class="exito" id="cl-subida"></p>
         <div class="acciones"><button class="prim" id="otra" type="button">Inicio</button></div></section>`);
       $("#otra").addEventListener("click", inicio);
+      if (hechas) avisarSubida();
     };
     const pintar = () => {
       const q = siguiente();
@@ -606,6 +615,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         <div class="dato"><span class="v">${tot ? Math.round(100 * ac / tot) : 0} %</span><span class="k">aciertos</span></div>
         <div class="dato"><span class="v">${num(fallos)}</span><span class="k">para repasar hoy</span></div>
       </div>
+      ${tarjetaClasif()}
       <details open><summary>Por temas</summary><div class="tabla-env"><table class="temas"><thead><tr><th>Tema</th><th class="n">Vistas</th><th class="n">Aciertos</th></tr></thead><tbody>
       ${filasTemas(porTema)}
       </tbody></table></div></details>
@@ -616,8 +626,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     $("#borrar").addEventListener("click", ev => {
       const b = ev.currentTarget;
       if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar."; return; }
-      est = { q: {}, sims: [], n: 0, reinicio: Date.now() }; guardar(); progreso();
+      est = { q: {}, sims: [], n: 0, reinicio: Date.now(), ...(est.clasif ? { clasif: est.clasif } : {}) }; guardar(); progreso();
     });
+    if ($("#ir-clasif")) $("#ir-clasif").addEventListener("click", clasificacion);
   }
 
   // ---------- cuenta opcional: el progreso guardado y en varios dispositivos ----------
@@ -711,6 +722,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       sims.sort((x, y) => x.fecha < y.fecha ? -1 : x.fecha > y.fecha ? 1 : 0);
       e = { q, sims, n: Math.max(a.n || 0, b.n || 0), reinicio: a.reinicio || 0 };
     }
+    const c = [a.clasif, b.clasif].filter(Boolean).sort((x, y) => y.t - x.t)[0];   // dentro o fuera de la clasificación: lo último
+    if (c) e.clasif = c;
     const f = [...loc.favs]; (otro.favs || []).forEach(x => { if (!f.some(y => mismo(x, y))) f.push(x); });
     const t = Math.max(loc.t || 0, otro.t || 0);
     return { app: "openoposiciones", v: 1, t, est: e, favs: f, filtro: (otro.t || 0) > (loc.t || 0) ? { ...SIN_FILTRO, ...otro.filtro } : loc.filtro };
@@ -763,6 +776,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         }
       } catch (e) { tratarError(e); }
       estadoSinc = ""; if (ses) guardarSes(); refrescarEstado();
+      enviarClasif();
     });
   }
   function bajar() {
@@ -776,16 +790,16 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         ses.ultima = Date.now(); errorSinc = "";
       } catch (e) { tratarError(e); }
       estadoSinc = ""; if (ses) guardarSes(); refrescarEstado();
-    }).then(() => { if (ses && ses.pendiente) return subir(); });
+    }).then(() => { if (ses && ses.pendiente) return subir(); enviarClasif(); });
   }
   let ultimaBajada = 0;
   document.addEventListener("visibilitychange", () => {
     if (!ses) return;
-    if (document.hidden) subir(true);
+    if (document.hidden) subir(true).then(() => enviarClasif(true, true));
     else if (Date.now() - ultimaBajada > 60000) { ultimaBajada = Date.now(); bajar(); }
   });
   addEventListener("online", () => { if (ses) bajar(); });
-  setInterval(() => { if (ses && ses.pendiente && !estadoSinc) subir(); }, 60000);   // reintento mientras quede algo sin guardar
+  setInterval(() => { if (ses && ses.pendiente && !estadoSinc) subir(); else enviarClasif(); }, 60000);   // reintento mientras quede algo sin guardar
 
   // ---- textos de estado (lenguaje sencillo) ----
   // corto: para los avisos del inicio y de «Mi progreso», que solo hablan si hay un problema
@@ -1015,6 +1029,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           <span class="nota" id="s-cod-nota"></span>
         </div>
       </div>
+      ${bloqueClasif()}
       <div class="bloque"><h3>Sesión</h3>
         <div class="lista-acciones">
           <button type="button" class="sec" id="s-salir">Cerrar sesión en este dispositivo</button>
@@ -1023,9 +1038,12 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           <span class="nota" id="s-borrar-nota"></span>
         </div>
       </div>
-      <p class="letra-peq">Tu progreso es privado: solo tú puedes verlo, ni siquiera quien hace esta web. Las cuentas sin usar en 2 años se borran. <a href="como-funciona.html#cuenta">Cómo funciona la cuenta</a></p>
+      <p class="letra-peq">Tu progreso es privado: solo tú puedes verlo, ni siquiera quien hace esta web. Las cuentas sin usar en 2 años se borran.${dentro() ? " En la clasificación solo se ven tu alias y cuántas preguntas llevas respondidas y acertadas." : ""} <a href="como-funciona.html#cuenta">Cómo funciona la cuenta</a></p>
     </section>`);
     enlazarVolver();
+    if ($("#s-cl-entrar")) $("#s-cl-entrar").addEventListener("click", clasificacion);
+    if ($("#s-cl-alias")) $("#s-cl-alias").addEventListener("click", () => formAlias(true));
+    if ($("#s-cl-salir")) $("#s-cl-salir").addEventListener("click", ev => salirClasif(ev.currentTarget, "#s-cl-nota"));
     const confirmar = (b, nota, txt, aviso) => { if (b.dataset.seguro) return true; b.dataset.seguro = "1"; b.textContent = txt; $(nota).textContent = aviso; return false; };
     $("#s-clave").addEventListener("click", () => { $("#s-clave-form").hidden = !$("#s-clave-form").hidden; if (!$("#s-clave-form").hidden) $("#s-c1").focus(); });
     $("#s-clave-form").addEventListener("submit", async ev => {
@@ -1061,9 +1079,187 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const b = ev.currentTarget;
       if (!confirmar(b, "#s-borrar-nota", "Sí, borrar mi cuenta para siempre", "Se borra del servidor y no se puede deshacer. Tu progreso se queda solo en este dispositivo.")) return;
       ocupado(b, "Borrando…");
-      try { await enCola(() => api("DELETE", `/cuenta/${ses.id}`, { token: ses.token })); ses = null; errorSinc = ""; guardarSes(); cuenta(); }
+      try { await enCola(() => api("DELETE", `/cuenta/${ses.id}`, { token: ses.token })); ses = null; errorSinc = ""; guardarSes(); delete est.clasif; guardar(); cuenta(); }
       catch (x) { libre(b); $("#s-borrar-nota").textContent = ERR[x.tipo] || "Algo ha fallado. Inténtalo de nuevo en un momento."; }
     });
+  }
+
+  // ---------- clasificación (opcional, solo con cuenta) ----------
+  // Se entra una vez y desde entonces los totales se envían solos. Es lo único que ven otras personas: un alias y totales.
+  // El servidor manda: si la fila ya no está (se salió en otro dispositivo), aquí se deja de enviar.
+  const CL_ENVIO = CLAVE + "-clasif-envio", CL_VISTA = CLAVE + "-clasif", CL_PUESTO = CLAVE + "-clasif-puesto";
+  const dentro = () => !!(CLASIF && ses && est.clasif && est.clasif.dentro);
+  const leerJ = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const ponerJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const puntos = f => Math.round(f.ac - (f.resp - f.ac) / 3);   // como en el examen
+  function totales() {   // como en «Mi progreso»: solo las preguntas que siguen en el banco
+    let resp = 0, ac = 0; Q.forEach(q => { const r = est.q[q.id]; if (r) { resp += r[0]; ac += r[1]; } });
+    return { resp, ac, reinicio: est.reinicio || 0 };
+  }
+  const firma = t => [ses.id, t.resp, t.ac, t.reinicio].join();
+  // apunta en el progreso si se está dentro (así lo saben los demás dispositivos); solo cuando cambia
+  function ponerClasif(alias) {
+    const c = est.clasif;
+    if (alias ? c && c.dentro && c.alias === alias : !c || !c.dentro) return;
+    est.clasif = alias ? { dentro: true, alias, t: Date.now() } : { dentro: false, t: Date.now() };
+    guardar();
+  }
+  // ya: sin esperar los 2 minutos entre envíos; rapido: que salga aunque se cierre la página
+  let ultimoEnvio = 0, envio = Promise.resolve();
+  function enviarClasif(ya, rapido) {
+    return envio = envio.then(async () => {
+      if (!dentro() || ses.pendiente) return;   // primero se guarda (y se une) el progreso; después, los totales
+      const t = totales(), f = firma(t);
+      if (f === leerJ(CL_ENVIO) || (!ya && Date.now() - ultimoEnvio < 120000)) return;
+      ultimoEnvio = Date.now();
+      try {
+        const r = await api("PUT", `/clasificacion/${ses.id}`, { token: ses.token, cuerpo: t, rapido });
+        if (r.dentro) ponerJ(CL_ENVIO, f);
+        ponerClasif(r.dentro ? r.alias : "");
+      } catch (e) {}   // se vuelve a intentar solo
+    });
+  }
+  const verClasif = (periodo, orden) => api("GET", `/clasificacion/${ses.id}?periodo=${periodo}&orden=${orden}`, { token: ses.token });
+  // guarda tu puesto semanal por puntos y devuelve cuántos has subido desde la última vez
+  function apuntarPuesto(d) {
+    if (d.periodo !== "semana" || d.orden !== "puntos" || !d.yo) return 0;
+    const v = leerJ(CL_PUESTO), subida = v && v.id === ses.id && v.semana === d.semana ? v.puesto - d.yo.puesto : 0;
+    ponerJ(CL_PUESTO, { id: ses.id, semana: d.semana, puesto: d.yo.puesto });
+    return Math.max(0, subida);
+  }
+  async function avisarSubida() {
+    if (!dentro()) return;
+    const destino = $("#cl-subida");
+    try {
+      await subir(); await enviarClasif(true);
+      const n = apuntarPuesto(await verClasif("semana", "puntos"));
+      if (n && destino.isConnected) destino.textContent = `Has subido ${n === 1 ? "1 puesto" : num(n) + " puestos"} esta semana.`;
+    } catch (e) {}
+  }
+
+  function tarjetaClasif() {
+    return CLASIF && ses ? `<div class="aviso-copia"><b>Clasificación</b><br>Compara tu ritmo con el de otras personas que preparan la OPE.<br><button type="button" class="enlace" id="ir-clasif">Ver la clasificación</button></div>` : "";
+  }
+  function bloqueClasif() {
+    if (!CLASIF) return "";
+    return `<div class="bloque"><h3>Clasificación</h3>
+      <p class="letra-peq">${dentro() ? `Apareces como <b>${esc(est.clasif.alias)}</b>. Tus totales se actualizan solos mientras estudias.` : "No apareces en la clasificación."}</p>
+      <div class="lista-acciones">${dentro()
+        ? `<button type="button" class="sec" id="s-cl-alias">Cambiar alias</button><button type="button" class="sec" id="s-cl-salir">Salir de la clasificación</button><span class="nota" id="s-cl-nota"></span>`
+        : `<button type="button" class="sec" id="s-cl-entrar">Entrar en la clasificación</button>`}</div>
+    </div>`;
+  }
+
+  let clPeriodo = "semana", clOrden = "puntos", clVez = 0;
+  function clasificacion() {
+    if (!CLASIF || !ses) return inicio();
+    clPeriodo = "semana"; clOrden = "puntos";
+    if (dentro()) return tablaClasif();
+    formAlias();
+    // por si ya se entró en otro dispositivo y aún no ha llegado aquí
+    const vez = ++clVez;
+    verClasif("semana", "puntos").then(d => { if (d.dentro && vez === clVez && $("#cl-form")) { ponerClasif(d.alias); tablaClasif(); } }).catch(() => {});
+  }
+
+  function formAlias(cambiar) {
+    clVez++;
+    pantalla(`<section class="panel">${volver}<h2>${cambiar ? "Cambiar alias" : "Clasificación"}</h2>
+      ${cambiar ? "" : `<p class="nota">En la clasificación solo aparecen tu alias y cuántas preguntas llevas respondidas y acertadas. Todo lo demás sigue siendo solo tuyo.</p>
+      <p class="nota">Tus cifras se actualizan solas mientras estudias. Puedes salir cuando quieras desde «Mi cuenta».</p>`}
+      <form class="bloque" id="cl-form" novalidate>
+        <label class="campo" for="cl-alias">Alias<input type="text" id="cl-alias" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" value="${cambiar ? esc(est.clasif.alias) : ""}"><span class="ayuda">Invéntalo: no hace falta que sea tu nombre, y no puede ser tu usuario.</span></label>
+        <p class="error" id="cl-err" role="alert"></p>
+        <button type="submit" class="prim ancho" id="cl-entrar">${cambiar ? "Guardar alias" : "Entrar"}</button>
+      </form>
+    </section>`);
+    enlazarVolver();
+    $("#cl-form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const b = $("#cl-entrar"), err = t => { $("#cl-err").textContent = t; };
+      const alias = $("#cl-alias").value.normalize("NFC").trim().replace(/ +/g, " ");
+      err("");
+      if (!/^[\p{L}\p{N}_ ]{3,20}$/u.test(alias)) return err("El alias debe tener de 3 a 20 letras o números.");
+      if (alias.toLowerCase() === ses.usuario) return err("El alias no puede ser tu usuario: inventa otro.");
+      ocupado(b, "Un momento…");
+      try {
+        await subir();
+        if (ses.pendiente) throw Object.assign(new Error("red"), { tipo: "red" });
+        const t = totales();
+        const r = await api("PUT", `/clasificacion/${ses.id}`, { token: ses.token, cuerpo: { alias, ...t } });
+        ponerJ(CL_ENVIO, firma(t));
+        ponerClasif(r.alias);
+        cambiar ? cuentaConSesion("Alias cambiado.") : tablaClasif();
+      } catch (e) {
+        libre(b);
+        const motivo = e.datos && e.datos.error;
+        err(motivo === "alias" ? "Ese alias ya está cogido: prueba otro."
+          : motivo === "alias-no-valido" || motivo === "alias-usuario" ? "Ese alias no vale: prueba otro."
+          : e.tipo === "red" || e.tipo === "bloqueada" ? ERR[e.tipo] : "Algo ha fallado. Inténtalo de nuevo en un momento.");
+      }
+    });
+  }
+
+  async function salirClasif(b, nota) {
+    ocupado(b, "Saliendo…");
+    try {
+      await api("DELETE", `/clasificacion/${ses.id}`, { token: ses.token });
+      ponerClasif("");
+      [CL_ENVIO, CL_VISTA, CL_PUESTO].forEach(k => localStorage.removeItem(k));
+      cuentaConSesion("Has salido de la clasificación. Puedes volver cuando quieras.");
+    } catch (e) { libre(b); $(nota).textContent = ERR[e.tipo] || "Algo ha fallado. Inténtalo de nuevo en un momento."; }
+  }
+
+  async function tablaClasif() {
+    const vez = ++clVez;
+    const pestanas = (clase, attr, sel, vals) => `<div class="pestanas ${clase}" role="tablist">${vals.map(([v, t]) => `<button type="button" role="tab" data-${attr}="${v}" aria-selected="${v === sel}">${t}</button>`).join("")}</div>`;
+    pantalla(`<section class="panel">${volver}<h2>Clasificación</h2>
+      ${pestanas("", "p", clPeriodo, [["semana", "Esta semana"], ["total", "Desde el principio"]])}
+      <div id="cl-resumen"><p class="nota">Cargando…</p></div>
+      ${pestanas("cuatro", "o", clOrden, [["puntos", "Puntos"], ["resp", "Respondidas"], ["ac", "Aciertos"], ["pct", "% aciertos"]])}
+      <div id="cl-tabla" class="tabla-env"></div>
+      <p class="letra-peq">Puntos = aciertos − fallos ÷ 3, como en el examen. La semana empieza el lunes.</p>
+      <p class="letra-peq"><button type="button" class="enlace" id="cl-alias-b">Cambiar alias</button> · <button type="button" class="enlace" id="cl-salir">Salir de la clasificación</button> <span class="nota" id="cl-nota"></span></p>
+    </section>`);
+    enlazarVolver();
+    vista.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { clPeriodo = b.dataset.p; tablaClasif(); }));
+    vista.querySelectorAll("[data-o]").forEach(b => b.addEventListener("click", () => { clOrden = b.dataset.o; tablaClasif(); }));
+    $("#cl-alias-b").addEventListener("click", () => formAlias(true));
+    $("#cl-salir").addEventListener("click", ev => salirClasif(ev.currentTarget, "#cl-nota"));
+
+    const clave = `${clPeriodo}/${clOrden}`, cache = leerJ(CL_VISTA);
+    const vistas = cache && cache.id === ses.id ? cache.vistas : {};
+    const vigente = () => vez === clVez && !!$("#cl-tabla") && !!ses;
+    let d, cuando = 0;
+    try {
+      await subir(); await enviarClasif(true);
+      d = await verClasif(clPeriodo, clOrden);
+      if (!vigente()) return;
+      if (!d.dentro) { ponerClasif(""); return formAlias(); }
+      ponerClasif(d.alias);
+      apuntarPuesto(d);
+      vistas[clave] = { t: Date.now(), d };
+      ponerJ(CL_VISTA, { id: ses.id, vistas });
+    } catch (e) {
+      if (!vigente()) return;
+      if (!vistas[clave]) { $("#cl-resumen").innerHTML = `<p class="nota">${e.tipo === "red" ? "Sin conexión: la clasificación se verá cuando vuelva." : "No se puede ver la clasificación ahora. Prueba en un momento."}</p>`; return; }
+      ({ d, t: cuando } = vistas[clave]);
+    }
+    const yo = d.yo;
+    const lineas = [
+      !yo ? (clPeriodo === "semana" ? "Esta semana aún no has respondido preguntas." : "Aún no has respondido preguntas.")
+        : (d.percentil === null ? "Aún somos pocos: invita a tus compañeros." : `${clPeriodo === "semana" ? "Esta semana" : "Desde el principio"} vas por delante del <b>${d.percentil} %</b>.`)
+          + ` Llevas <b>${num(puntos(yo))}</b> puntos.`,
+      Math.round(d.mejor) > 0 ? `Tu mejor semana: <b>${num(Math.round(d.mejor))}</b> puntos.` : "",
+      clOrden === "pct" && yo && !yo.puesto ? "Para salir en esta lista hacen falta 200 preguntas respondidas." : "",
+      cuando ? `Sin conexión. Actualizada el ${new Date(cuando).toLocaleDateString("es", { day: "numeric", month: "long" })}.` : "",
+    ];
+    $("#cl-resumen").innerHTML = lineas.filter(Boolean).map(t => `<p class="nota">${t}</p>`).join("");
+    const fila = (f, puesto) => `<tr${f.yo ? ' class="yo"' : ""}><td>${puesto}</td><td class="al">${esc(f.alias)}</td><td class="n">${num(puntos(f))}</td><td class="n">${num(f.resp)}</td><td class="n">${num(f.ac)}</td><td class="n">${Math.round(100 * f.ac / f.resp)}</td></tr>`;
+    const filas = d.top.map((f, i) => fila(f, i + 1));
+    if (yo && yo.puesto > d.top.length) filas.push(fila(yo, yo.puesto));
+    $("#cl-tabla").innerHTML = filas.length
+      ? `<table class="temas clasif"><thead><tr><th>#</th><th>Alias</th><th class="n">Puntos</th><th class="n">Resp.</th><th class="n">Aciertos</th><th class="n">%</th></tr></thead><tbody>${filas.join("")}</tbody></table>`
+      : `<p class="nota">Todavía no hay nadie en esta lista.</p>`;
   }
 
   const sinc = { get ses() { return ses; }, marcar };
