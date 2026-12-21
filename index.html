@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=3fd846c078" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=3fd846c078">
+<link rel="icon" href="iconos/favicon-32.png?v=dabc880299" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=dabc880299">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -217,6 +217,10 @@ table.clasif { font-size: 14px; }
 table.clasif th.n { text-align: right; }
 table.clasif td.al { overflow-wrap: anywhere; }
 table.clasif tr.yo td { background: var(--acento-suave); font-weight: 500; }
+table.clasif tr.dist td { text-align: center; font-size: 13px; color: var(--acento); background: transparent !important; padding: 6px 4px; }
+.mov { font-size: 12px; margin-left: 4px; white-space: nowrap; }
+.mov.sube { color: var(--ok); }
+.mov.baja { color: var(--tinta-2); }
 
 /* plegables y pie */
 details > summary { cursor: pointer; color: var(--tinta-2); font-size: 15px; padding: 4px 0; }
@@ -257,14 +261,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=3fd846c078" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
+    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=dabc880299" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
     <h1>Fisioterapia</h1></div></a>
     <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=3fd846c078" alt="">
+    <img src="iconos/icono-192.png?v=dabc880299" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -286,7 +290,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=3fd846c078"></script>
+<script src="banco.js?v=dabc880299"></script>
 <script src="explicaciones.js?v=af5a4093ff"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -476,12 +480,20 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     return Math.floor((Date.parse(f + "T00:00:00Z") / 86400000 + 3) / 7);
   }
+  function diaMadrid() {   // día de hoy (hora de Madrid) como número de días desde 1970
+    const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return Math.floor(Date.parse(f + "T00:00:00Z") / 86400000);
+  }
+  const flechaMov = n => n ? `<span class="mov ${n > 0 ? "sube" : "baja"}" role="img" aria-label="${n > 0 ? "has subido" : "has bajado"} ${Math.abs(n) === 1 ? "1 puesto" : Math.abs(n) + " puestos"}">${n > 0 ? "▲" : "▼"}${Math.abs(n)}</span>` : "";
   function atajos() {
     const s = sinc.ses;
     let sub = "esta semana";
     if (s && est.clasif && est.clasif.dentro) {
       let v = null; try { v = JSON.parse(localStorage.getItem(CLAVE + "-clasif-puesto") || "null"); } catch (e) {}
-      sub = v && v.id === s.id && v.semana === semanaMadrid() ? `vas <b>${num(v.puesto)}.º</b> esta semana` : "esta semana";
+      let ref = null; try { ref = JSON.parse(localStorage.getItem(CLAVE + "-clasif-ref") || "null"); } catch (e) {}
+      const r = ref && ref.id === s.id && ref.v && ref.v["semana/puntos"];
+      const mov = r && r.dia === diaMadrid() && r.semana === semanaMadrid() && r.base != null && (r.dia + 3) % 7 >= CL_DIAS_SIN_FLECHA ? r.base - r.puesto : 0;
+      sub = v && v.id === s.id && v.semana === semanaMadrid() ? `vas <b>${num(v.puesto)}.º</b> esta semana${flechaMov(mov)}` : "esta semana";
     }
     return `<div class="atajos">
       <button type="button" id="ir-prog">${I_PROG}Mi progreso<span class="sub">por temas</span></button>
@@ -1112,7 +1124,16 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // ---------- clasificación (opcional, solo con cuenta) ----------
   // Se entra una vez y desde entonces los totales se envían solos. Es lo único que ven otras personas: un alias y totales.
   // El servidor manda: si la fila ya no está (se salió en otro dispositivo), aquí se deja de enviar.
-  const CL_ENVIO = CLAVE + "-clasif-envio", CL_VISTA = CLAVE + "-clasif", CL_PUESTO = CLAVE + "-clasif-puesto";
+  const CL_ENVIO = CLAVE + "-clasif-envio", CL_VISTA = CLAVE + "-clasif", CL_PUESTO = CLAVE + "-clasif-puesto", CL_REF = CLAVE + "-clasif-ref";
+  const CL_DIAS_SIN_FLECHA = 2;   // lunes y martes la semanal no compara: todos empiezan en 0 y el puesto cambia con cada pregunta
+  const CL_EMPATE = 0.5;          // por debajo de esta diferencia (en puntos, respondidas o aciertos) se dice que vais a la par
+  // en qué unidad se cuenta lo que te separa de la persona de al lado; en «% aciertos» no se dice nada
+  const CL_DISTANCIA = {
+    puntos: { valor: f => f.ac - (f.resp - f.ac) / 3, unidad: ["acierto", "aciertos"] },   // un acierto suma exactamente 1 punto
+    ac: { valor: f => f.ac, unidad: ["acierto", "aciertos"] },
+    resp: { valor: f => f.resp, unidad: ["pregunta", "preguntas"] },
+  };
+  const CL_COLUMNAS = [["#", ""], ["Alias", ""], ["Puntos", "n"], ["Resp.", "n"], ["Aciertos", "n"], ["%", "n"]];
   const dentro = () => !!(CLASIF && ses && est.clasif && est.clasif.dentro);
   const leerJ = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
   const ponerJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -1152,12 +1173,39 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     ponerJ(CL_PUESTO, { id: ses.id, semana: d.semana, puesto: d.yo.puesto });
     return Math.max(0, subida);
   }
+  // Cuántos puestos has subido (+) o bajado (-) desde el principio del día, en esta vista. Solo guarda tu puesto, en este dispositivo.
+  // La referencia es el último puesto que viste el día anterior; el lunes y el martes de la semanal no se compara (todos empiezan en 0).
+  function movimiento(d, actualizar) {
+    if (!d.yo || !d.yo.puesto) return 0;
+    const hoy = diaMadrid(), clave = `${d.periodo}/${d.orden}`;
+    const ref = leerJ(CL_REF), todo = ref && ref.id === ses.id && ref.v ? ref.v : {};
+    let r = todo[clave];
+    if (r && d.periodo === "semana" && r.semana !== d.semana) r = null;
+    const base = !r ? null : r.dia < hoy ? r.puesto : r.base;
+    if (actualizar) { todo[clave] = { dia: hoy, semana: d.semana, base, puesto: d.yo.puesto }; ponerJ(CL_REF, { id: ses.id, v: todo }); }
+    if (base == null || (d.periodo === "semana" && (hoy + 3) % 7 < CL_DIAS_SIN_FLECHA)) return 0;
+    return base - d.yo.puesto;
+  }
+  // línea con lo que te separa de la persona de al lado (la de arriba o, si vas primero, la de abajo), que manda el servidor
+  // (así vale en cualquier puesto, no solo entre los de la tabla). Un acierto suma 1 punto: para pasar hace falta floor(diferencia) + 1.
+  function distancia(d) {
+    const cfg = CL_DISTANCIA[d.orden], v = d.vecinos;
+    if (!cfg || !v || !d.yo || !d.yo.puesto) return "";
+    const otro = v.arriba || v.abajo;
+    if (!otro) return "";
+    const dif = v.arriba ? cfg.valor(v.arriba) - cfg.valor(d.yo) : cfg.valor(d.yo) - cfg.valor(v.abajo);
+    const con = n => `<b>${num(n)}</b> ${n === 1 ? cfg.unidad[0] : cfg.unidad[1]}`, nom = `<b>${esc(otro.alias)}</b>`;
+    if (v.arriba) return `A ${con(Math.floor(dif + 1e-9) + 1)} de pasar a ${nom}.`;
+    return dif < CL_EMPATE ? `Vas primero, a la par de ${nom}.` : `Vas primero, con ${con(Math.round(dif))} de ventaja sobre ${nom}.`;
+  }
   async function avisarSubida() {
     if (!dentro()) return;
     const destino = $("#cl-subida");
     try {
       await subir(); await enviarClasif(true);
-      const n = apuntarPuesto(await verClasif("semana", "puntos"));
+      const dv = await verClasif("semana", "puntos");
+      movimiento(dv, true);
+      const n = apuntarPuesto(dv);
       if (n && destino.isConnected) destino.textContent = `Has subido ${n === 1 ? "1 puesto" : num(n) + " puestos"} esta semana.`;
     } catch (e) {}
   }
@@ -1239,7 +1287,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     try {
       await api("DELETE", `/clasificacion/${ses.id}`, { token: ses.token });
       ponerClasif("");
-      [CL_ENVIO, CL_VISTA, CL_PUESTO].forEach(k => localStorage.removeItem(k));
+      [CL_ENVIO, CL_VISTA, CL_PUESTO, CL_REF].forEach(k => localStorage.removeItem(k));
       cuentaConSesion("Has salido de la clasificación. Puedes volver cuando quieras.");
     } catch (e) { libre(b); $(nota).textContent = ERR[e.tipo] || "Algo ha fallado. Inténtalo de nuevo en un momento."; }
   }
@@ -1263,7 +1311,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const clave = `${clPeriodo}/${clOrden}`, cache = leerJ(CL_VISTA);
     const vistas = cache && cache.id === ses.id ? cache.vistas : {};
     const vigente = () => vez === clVez && !!$("#cl-tabla") && !!ses;
-    let d, cuando = 0;
+    let d, cuando = 0, mov = 0;
     try {
       await subir(); await enviarClasif(true);
       d = await verClasif(clPeriodo, clOrden);
@@ -1271,6 +1319,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       if (!d.dentro) { ponerClasif(""); return formAlias(); }
       ponerClasif(d.alias);
       apuntarPuesto(d);
+      mov = movimiento(d, true);
       vistas[clave] = { t: Date.now(), d };
       ponerJ(CL_VISTA, { id: ses.id, vistas });
     } catch (e) {
@@ -1281,18 +1330,22 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const yo = d.yo;
     const lineas = [
       !yo ? (clPeriodo === "semana" ? "Esta semana aún no has respondido preguntas." : "Aún no has respondido preguntas.")
-        : (d.percentil === null ? "Aún somos pocos: invita a tus compañeros." : `${clPeriodo === "semana" ? "Esta semana" : "Desde el principio"} vas por delante del <b>${d.percentil} %</b>.`)
-          + ` Llevas <b>${num(puntos(yo))}</b> puntos.`,
+        : (d.percentil === null ? "" : `${clPeriodo === "semana" ? "Esta semana" : "Desde el principio"} vas por delante del <b>${d.percentil} %</b>. `)
+          + `Llevas <b>${num(puntos(yo))}</b> puntos.`,
       Math.round(d.mejor) > 0 ? `Tu mejor semana: <b>${num(Math.round(d.mejor))}</b> puntos.` : "",
       clOrden === "pct" && yo && !yo.puesto ? "Para salir en esta lista hacen falta 200 preguntas respondidas." : "",
       cuando ? `Sin conexión. Actualizada el ${new Date(cuando).toLocaleDateString("es", { day: "numeric", month: "long" })}.` : "",
     ];
     $("#cl-resumen").innerHTML = lineas.filter(Boolean).map(t => `<p class="nota">${t}</p>`).join("");
-    const fila = (f, puesto) => `<tr${f.yo ? ' class="yo"' : ""}><td>${puesto}</td><td class="al">${esc(f.alias)}</td><td class="n">${num(puntos(f))}</td><td class="n">${num(f.resp)}</td><td class="n">${num(f.ac)}</td><td class="n">${Math.round(100 * f.ac / f.resp)}</td></tr>`;
+    const fila = (f, puesto) => `<tr${f.yo ? ' class="yo"' : ""}><td>${puesto}${f.yo ? flechaMov(mov) : ""}</td><td class="al">${esc(f.alias)}</td><td class="n">${num(puntos(f))}</td><td class="n">${num(f.resp)}</td><td class="n">${num(f.ac)}</td><td class="n">${Math.round(100 * f.ac / f.resp)}</td></tr>`;
     const filas = d.top.map((f, i) => fila(f, i + 1));
-    if (yo && yo.puesto > d.top.length) filas.push(fila(yo, yo.puesto));
+    // la distancia va pegada a tu fila, entre tú y la persona de arriba (o la de abajo si vas primero): ahí es donde mira el ojo
+    const dist = yo && yo.puesto ? distancia(d) : "";
+    const filaDist = dist ? `<tr class="dist"><td colspan="${CL_COLUMNAS.length}">${dist}</td></tr>` : "";
+    if (filaDist && yo.puesto <= d.top.length) filas.splice(yo.puesto > 1 ? yo.puesto - 1 : 1, 0, filaDist);
+    if (yo && yo.puesto > d.top.length) filas.push(filaDist + fila(yo, yo.puesto));
     $("#cl-tabla").innerHTML = filas.length
-      ? `<table class="temas clasif"><thead><tr><th>#</th><th>Alias</th><th class="n">Puntos</th><th class="n">Resp.</th><th class="n">Aciertos</th><th class="n">%</th></tr></thead><tbody>${filas.join("")}</tbody></table>`
+      ? `<table class="temas clasif"><thead><tr>${CL_COLUMNAS.map(([t, c]) => `<th${c ? ` class="${c}"` : ""}>${t}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table>`
       : `<p class="nota">Todavía no hay nadie en esta lista.</p>`;
   }
 
