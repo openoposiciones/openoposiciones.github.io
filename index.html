@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=d864b75ba0" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=d864b75ba0">
+<link rel="icon" href="iconos/favicon-32.png?v=ef06fdf4e0" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=ef06fdf4e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -59,58 +59,54 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { background: var(--papel); color: var(--tinta); }
-body { font: 17px/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 0 40px; }
-.envoltura { max-width: 36rem; margin: 0 auto; }
+body { font: 17px/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 0 16px; }
+.envoltura { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papel); }
 
-header.cab { padding-block: 24px 4px; display: grid; gap: 2px; }
-h1 { font: 600 clamp(23px, 5.9vw, 30px)/1.15 var(--f-titulo); letter-spacing: -.02em; margin: 0; }
+header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); padding-block: 8px 4px; display: flex; align-items: center; gap: 10px; }
+h1 { font: 600 clamp(18px, 5.2vw, 22px)/1.25 var(--f-titulo); letter-spacing: -.02em; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.01em; margin: 0; }
-.cifras { display: flex; flex-wrap: wrap; color: var(--tinta-2); font-size: 15px; font-variant-numeric: tabular-nums; }
-.cifras span + span::before { content: "·"; margin: 0 6px; }
-.cifras b { font-weight: 400; }
-.cifras .objetivo { color: var(--tinta); font-weight: 500; }
+.cifras { margin: 0; color: var(--tinta-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 b, strong { font-weight: 500; }
 
-section.panel { padding-block: 16px; display: grid; gap: 14px; }
+section.panel { padding-block: 10px 12px; display: grid; gap: 12px; }
+section.panel p { margin: 0; }
 .nota { font-size: 15px; color: var(--tinta-2); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 button { font-family: var(--f-texto); }
 button:disabled { opacity: .4; cursor: default; }
 
 /* inicio */
-.inicio { gap: 10px; padding-block: 12px 16px; }
-.estado { margin: 0 0 8px; color: var(--tinta-2); font-size: 15px; }
+/* los botones crecen (hasta un tope) para aprovechar el alto de la pantalla; si falta sitio, se quedan en lo justo */
+header.cab:not(.dentro) ~ main { flex: 1; display: flex; flex-direction: column; }
+section.inicio { flex: 1; display: flex; flex-direction: column; gap: clamp(10px, 5.5dvh - 26px, 16px); padding-block: clamp(4px, 5.5dvh - 32px, 12px) 12px; }
+.inicio button.grande { flex: 1 0 auto; max-height: 82px; align-content: center; }
+.inicio .atajos button { padding: clamp(14px, 6dvh - 22px, 22px) 16px; gap: 8px; }
+.lema { display: grid; margin-bottom: 4px; }
+.lema h2 { font-size: 17px; }
+.lema .cifras { font-size: 14px; line-height: 1.35; }
+.estado { color: var(--tinta-2); font-size: 14px; }
 .estado b { color: var(--tinta); font-weight: 500; }
-button.grande { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; text-align: left; width: 100%; padding: 16px 44px 16px 18px; border: 0; border-radius: 14px; font: 500 20px/1.25 var(--f-texto); cursor: pointer; }
+button.grande { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; text-align: left; width: 100%; padding: 16px 44px 16px 18px; border: 0; border-radius: 14px; font: 500 23px/1.25 var(--f-texto); cursor: pointer; }
 button.grande::after { content: "›"; position: absolute; right: 18px; top: 50%; transform: translateY(-52%); font: 400 30px/1 var(--f-texto); opacity: .6; }
-button.grande span { font: 400 15px/1.35 var(--f-texto); opacity: .8; }
-.inicio button.grande { padding: 16px 44px 16px 18px; }  /* que no lo pise button.prim / button.sec */
+.inicio button.grande { padding: 11px 44px 11px 18px; font-size: 23px; }  /* que no lo pise button.prim / button.sec */
 button.grande.prim { background: var(--acento); color: var(--sobre-acento); }
 button.grande.sec { background: var(--relleno); color: var(--tinta); }
 button.grande.sec:active { background: var(--relleno-2); }
 .mas { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; }
-.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.atajos button { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 14px 14px 15px; border: 0; border-radius: 14px; background: var(--relleno); color: var(--tinta); font: 500 17px/1.2 var(--f-texto); text-align: left; cursor: pointer; }
+.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.atajos button { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 11px 14px 12px; border: 0; border-radius: 14px; background: var(--relleno); color: var(--tinta); font: 500 17px/1.2 var(--f-texto); text-align: left; cursor: pointer; }
 .atajos button:active { background: var(--relleno-2); }
 .atajos button svg { color: var(--acento); }
 .atajos button.destacado { background: var(--acento-suave); }
 .atajos .sub { font: 400 14px/1.3 var(--f-texto); color: var(--tinta-2); }
 .atajos .sub b { color: var(--acento); font-weight: 500; }
 button.enlace { font: 400 17px var(--f-texto); color: var(--acento); background: none; border: 0; padding: 6px 0; cursor: pointer; }
-.volver { justify-self: start; margin-left: -2px; }
-/* filtros favoritos */
-.favs { display: grid; gap: 8px; }
-button.fav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--relleno); color: var(--tinta); font: 400 16px/1.3 var(--f-texto); cursor: pointer; }
-button.fav .estrella { color: var(--acento); }
 .aviso-copia { background: var(--relleno); border-radius: var(--radio); padding: 12px 14px; font-size: 15px; line-height: 1.45; }
 .aviso-copia a, .aviso-copia-inicio a { color: var(--acento); text-decoration: none; font-weight: 500; }
 .aviso-copia-inicio { margin: -4px 0 4px; font-size: 14px; color: var(--tinta-2); }
 .aviso-copia:empty, .aviso-copia-inicio:empty, #pie-cuenta:empty { display: none; }
-.fav-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
-button.fav-x { min-width: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--relleno); color: var(--tinta-2); font: 400 22px/1 var(--f-texto); cursor: pointer; }
-button.fav-x.seguro { background: var(--mal-suave); color: var(--mal); font: 600 15px var(--f-texto); }
-button.fav .fav-c { color: var(--tinta-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+/* filtros favoritos (en «Por temas») */
 .lista-favs { display: grid; gap: 2px; }
 .fila-fav { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--linea); }
 .fila-fav .cargar { text-align: left; color: var(--tinta); }
@@ -124,25 +120,27 @@ button.sec { background: var(--relleno); color: var(--tinta); }
 button.ancho { width: 100%; padding: 15px 18px; }
 
 /* filtros */
-.filtros { display: grid; gap: 14px; }
-label.campo, div.campo { display: grid; gap: 6px; font-size: 15px; color: var(--tinta-2); }
+.filtros { display: grid; gap: 10px; }
+label.campo, div.campo { display: grid; gap: 4px; font-size: 15px; color: var(--tinta-2); }
 select, input[type="search"], input[type="number"] { font: 17px var(--f-texto); color: var(--tinta); background: var(--relleno); border: 0; border-radius: 10px; padding: 11px 12px; width: 100%; appearance: none; -webkit-appearance: none; }
 select { background-image: linear-gradient(45deg, transparent 50%, var(--tinta-2) 50%), linear-gradient(135deg, var(--tinta-2) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
 .dos { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .casillas { display: grid; gap: 2px; }
-.casillas label { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 8px 0; color: var(--tinta); }
+.casillas label { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 6px 0; color: var(--tinta); }
 input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--acento); margin: 0; }
 
 /* la pregunta */
-article.preg { display: grid; gap: 14px; }
+article.preg { display: grid; gap: 10px; }
+/* «Siguiente», siempre a la vista: pegado abajo si la explicación no cabe */
+#sig { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 12px var(--papel); }
 .preg-cab { display: flex; gap: 6px; font-size: 14px; color: var(--tinta-2); flex-wrap: wrap; }
 .preg-cab span + span::before { content: "·"; margin-right: 6px; }
-.chip { font: inherit; }
+.tema-preg { font-size: 14px; color: var(--tinta-2); }
 details.caso { background: var(--relleno); border-radius: var(--radio); padding: 12px 14px; font-size: 16px; }
 details.caso summary { cursor: pointer; font-weight: 500; color: var(--tinta); }
-.enun { font-weight: 500; font-size: 19px; line-height: 1.4; }
+.enun { font-weight: 500; font-size: 18px; line-height: 1.35; }
 ol.ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-ol.ops button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 6px; font: 17px/1.4 var(--f-texto); color: var(--tinta); background: var(--relleno); border: 2px solid transparent; border-radius: var(--radio); padding: 12px 14px; cursor: pointer; }
+ol.ops button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 6px; font: 17px/1.35 var(--f-texto); color: var(--tinta); background: var(--relleno); border: 2px solid transparent; border-radius: var(--radio); padding: 10px 12px; cursor: pointer; }
 ol.ops button .l { font-weight: 500; color: var(--tinta-2); }
 ol.ops button:active:not(:disabled) { background: var(--relleno-2); }
 ol.ops button.elegida { border-color: var(--acento); background: var(--acento-suave); }
@@ -155,17 +153,17 @@ ol.ops button:disabled { cursor: default; opacity: 1; }
 .veredicto.ok { color: var(--ok); } .veredicto.mal { color: var(--mal); } .veredicto.blanco { color: var(--aviso); }
 .fuentes { font-size: 14px; color: var(--tinta-2); }
 table.temas tr.grupo th { text-align: left; padding-top: 12px; font-size: 13px; color: var(--tinta-2); font-weight: 600; }
-.explica { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; }
-.nota-preg { margin: 6px 0 10px; font-size: 14px; color: var(--tinta-2); font-style: italic; }
-.barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+#tras { display: grid; gap: 7px; }
+.explica { font-size: 15px; line-height: 1.45; }
+.nota-preg { font-size: 14px; color: var(--tinta-2); font-style: italic; }
 .progreso { height: 3px; background: var(--relleno); border-radius: 2px; overflow: hidden; }
 .progreso i { display: block; height: 100%; background: var(--acento); }
 
 /* resultados y progreso */
-.resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
-.dato { background: var(--relleno); border-radius: var(--radio); padding: 12px 14px; display: grid; gap: 2px; }
+.resumen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.dato { background: var(--relleno); border-radius: var(--radio); padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
 .dato .v { font: 500 24px/1.1 var(--f-texto); font-variant-numeric: tabular-nums; }
-.dato .k { font-size: 14px; color: var(--tinta-2); }
+.dato .k { font-size: 13px; line-height: 1.3; color: var(--tinta-2); }
 table.temas { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
 table.temas th, table.temas td { text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--linea); }
 table.temas th { font-weight: 400; color: var(--tinta-2); font-size: 14px; }
@@ -175,11 +173,10 @@ table.temas td.n { font-variant-numeric: tabular-nums; text-align: right; white-
 .tabla-env { overflow-x: auto; }
 .vacio { padding: 18px; text-align: center; color: var(--tinta-2); background: var(--relleno); border-radius: var(--radio); }
 
-/* cabecera: título a la izquierda; modo oscuro y cuenta a la derecha */
-header.cab { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
-header.cab > h1 { grid-column: 1; grid-row: 1; }
-header.cab .cifras { grid-column: 1 / -1; }
-.cab-botones { grid-column: 2; grid-row: 1; display: flex; gap: 10px; align-items: center; }
+/* cabecera (siempre a la vista): en el inicio, logo y título; en las demás pantallas, ‹ y título; a la derecha, modo oscuro y cuenta */
+.cab-salir:empty { display: none; }
+.cab-salir button { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px -4px -12px; border: 0; border-radius: 999px; padding: 0; background: none; color: var(--acento); cursor: pointer; }
+.cab-botones { margin-left: auto; flex: none; display: flex; gap: 10px; align-items: center; }
 .boton-tema { flex: none; width: 34px; height: 34px; border-radius: 999px; border: 0; padding: 0; display: grid; place-items: center; background: none; color: var(--tinta-2); cursor: pointer; }
 .boton-tema:hover { background: var(--relleno); }
 .boton-cuenta { display: inline-flex; align-items: center; gap: 6px; max-width: 9.5rem; padding: 8px 12px; border-radius: 999px; font: 500 15px var(--f-texto); text-decoration: none; background: var(--acento); color: var(--sobre-acento); white-space: nowrap; }
@@ -187,7 +184,7 @@ header.cab .cifras { grid-column: 1 / -1; }
 .boton-cuenta svg { flex: none; }
 .boton-cuenta.con-sesion { padding: 9px; background: var(--acento-suave); color: var(--acento); }
 .boton-cuenta.con-sesion span { display: none; }  /* con cuenta: solo el icono */
-@media (max-width: 380px) { h1 { font-size: 26px; } .boton-cuenta { padding: 9px; } .boton-cuenta span { display: none; } }
+@media (max-width: 480px) { .boton-cuenta { padding: 9px; } .boton-cuenta span { display: none; } }
 
 /* cuenta */
 [hidden] { display: none !important; }
@@ -225,10 +222,12 @@ table.clasif tr.dist td { text-align: center; font-size: 13px; color: var(--acen
 /* plegables y pie */
 details > summary { cursor: pointer; color: var(--tinta-2); font-size: 15px; padding: 4px 0; }
 details.fuentes summary { font-size: 14px; }
-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--tinta-2); display: grid; gap: 6px; }
+/* el pie, solo en el inicio y al fondo de la pantalla */
+.dentro ~ footer { display: none; }
+footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--tinta-2); display: grid; gap: 6px; }
 footer b { font-weight: 500; }
 footer details summary { font-size: 13px; }
-footer details.mas-info { margin-top: 14px; }
+footer details.mas-info { margin-top: 2px; }
 #pie-cuenta a { color: var(--acento); font-size: 15px; font-weight: 500; text-decoration: none; }
 footer details p { margin: 6px 0 0; }
 @media (prefers-reduced-motion: no-preference) { ol.ops button, button.grande, .progreso i { transition: background-color .15s, border-color .15s, width .25s; } }
@@ -238,20 +237,19 @@ footer details p { margin: 6px 0 0; }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
-.marca { margin: 0; font: 500 15px var(--f-texto); color: var(--acento); }
-/* logo + título: vuelven al inicio */
-.ir-inicio { grid-column: 1; grid-row: 1; min-width: 0; display: inline-grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; justify-self: start; color: inherit; text-decoration: none; }
-.ir-inicio .titulos { display: grid; gap: 2px; min-width: 0; }
-.logo { width: 48px; height: 48px; border-radius: 11px; display: block; }
-@media (max-width: 440px) { .ir-inicio { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .logo { width: 44px; height: 44px; border-radius: 10px; } }
-@media (max-width: 380px) { .ir-inicio { grid-template-columns: 40px minmax(0, 1fr); } .logo { width: 40px; height: 40px; border-radius: 9px; } }
+/* logo + título */
+.ir-inicio { min-width: 0; min-height: 36px; display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+.logo { flex: none; width: 36px; height: 36px; border-radius: 8px; display: block; }
+@media (max-width: 340px) { .ir-inicio { gap: 8px; } .logo { width: 32px; height: 32px; border-radius: 7px; } header.cab { gap: 6px; } .cab-botones { gap: 4px; } }
+/* el logo, solo en el inicio */
+.dentro .logo { display: none; }
 footer a { color: var(--acento); text-decoration: none; }
 footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 /* tarjeta de instalar: en el inicio, hasta que se instala */
-.instalar { display: grid; grid-template-columns: 48px 1fr; gap: 4px 14px; align-items: center; margin-top: 4px; padding: 14px 16px; border-radius: 14px; background: var(--acento-suave); }
-.instalar img { width: 48px; height: 48px; border-radius: 11px; grid-row: span 2; }
-.instalar b { font-size: 17px; font-weight: 500; color: var(--tinta); }
-.instalar span { font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+.instalar { display: grid; grid-template-columns: 36px 1fr; gap: 2px 12px; align-items: center; margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; background: var(--acento-suave); }
+.instalar img { width: 36px; height: 36px; border-radius: 8px; grid-row: span 2; }
+.instalar b { font-size: 15px; font-weight: 500; color: var(--tinta); }
+.instalar span { font-size: 13px; line-height: 1.35; color: var(--tinta-2); }
 .instalar a.boton { grid-column: 1 / -1; margin-top: 8px; text-align: center; text-decoration: none; font: 500 17px var(--f-texto); color: var(--sobre-acento); background: var(--acento); border-radius: 12px; padding: 12px 16px; }
 .instalar button { grid-column: 1 / -1; margin-top: 8px; font: 500 17px var(--f-texto); color: var(--sobre-acento); background: var(--acento); border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
 </style>
@@ -260,15 +258,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 
 <div class="envoltura">
   <header class="cab">
+    <div class="cab-salir" id="cab-salir"></div>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=ef06fdf4e0" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
-    <a href="./" class="ir-inicio" id="ir-inicio" aria-label="Ir al inicio"><img src="iconos/icono-192.png?v=d864b75ba0" alt="" class="logo" width="48" height="48"><div class="titulos"><p class="marca">OpenOposiciones</p>
-    <h1>Fisioterapia</h1></div></a>
-    <div class="cifras" id="cifras"></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=d864b75ba0" alt="">
+    <img src="iconos/icono-192.png?v=ef06fdf4e0" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -290,7 +287,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=d864b75ba0"></script>
+<script src="banco.js?v=ef06fdf4e0"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -385,12 +382,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");  // 6.410 (toLocaleString no agrupa los miles con 4 cifras)
 
-  $("#cifras").innerHTML = `<span class="objetivo">OPE SERMAS 2026</span><span>${num(Q.length)} preguntas oficiales</span>`;
   $("#generado").textContent = `Banco generado el ${new Date(B.generado).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}.`;
 
-  // ---------- filtros: solo para estudiar desde «Estudio personalizado» o desde un favorito (Estudiar y al azar usan todo el banco) ----------
+  // ---------- filtros: solo para estudiar desde «Por temas» (Estudiar y Preguntas al azar usan todo el banco) ----------
   const SIN_FILTRO = { tema: "", org: "", desde: ANIOS[0], hasta: ANIOS[ANIOS.length - 1], texto: "", nuevas: false, fallos: false, general: true };
-  let filtro = { ...SIN_FILTRO };   // el que se está editando en «Estudio personalizado» (se recuerda)
+  let filtro = { ...SIN_FILTRO };   // el que se está editando en «Por temas» (se recuerda)
   try { Object.assign(filtro, JSON.parse(localStorage.getItem(CLAVE + "-f") || "{}")); } catch (e) {}
   let filtroT = +(localStorage.getItem(CLAVE + "-ft") || 0);   // cuándo cambió el filtro (al mezclar dispositivos gana el último)
   const guardarFiltro = () => { filtroT = Date.now(); try { localStorage.setItem(CLAVE + "-f", JSON.stringify(filtro)); localStorage.setItem(CLAVE + "-ft", filtroT); } catch (e) {} sinc.marcar(); };
@@ -426,9 +422,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const opciones = (vals, sel, todos) => (todos ? `<option value="">${todos}</option>` : "") + vals.map(([v, t]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(t)}</option>`).join("");
 
   // ---------- tarjeta de pregunta ----------
-  function tarjeta(q, cab, extra = "") {
+  function tarjeta(q, cab, cuenta = "", extra = "") {
     return `<article class="preg" aria-live="polite">
-      <div class="preg-cab"><span>${cab}</span><span class="chip">${esc(TEMAS[q.tema] || "Otros")}</span></div>
+      <div class="preg-cab"><span>${cab}</span>${cuenta ? `<span>${cuenta}</span>` : ""}</div>
       ${q.caso ? `<details class="caso" open><summary>Caso práctico</summary>${esc(q.caso)}</details>` : ""}
       <div class="enun">${esc(q.en)}</div>
       <ol class="ops">${q.op.map((o, k) => `<li><button type="button" data-k="${k}"><span class="l">${L[k]})</span><span>${esc(o)}</span></button></li>`).join("")}</ol>
@@ -438,11 +434,22 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 
   const vista = $("#vista");
   let limpiar = () => {};
-  const pantalla = html => { limpiar(); limpiar = () => {}; vista.innerHTML = html; window.scrollTo(0, 0); };
-  const volver = `<button type="button" class="enlace volver" id="volver">← Inicio</button>`;
-  const enlazarVolver = () => $("#volver") && $("#volver").addEventListener("click", inicio);
+  // titulo: el de la cabecera. salida: la flecha ‹ a su izquierda: "volver" (al inicio), "terminar" (al estudiar: también al inicio) o "" (sin flecha).
+  // Solo el inicio lleva el logo, y solo allí el título es un enlace.
+  const flecha = (id, texto) => `<button type="button" id="${id}" aria-label="${texto}" title="${texto}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  const SALIDA = { volver: flecha("volver", "Volver al inicio"), terminar: flecha("terminar", "Terminar") };
+  const pantalla = (html, titulo = "", salida = "volver") => {
+    limpiar(); limpiar = () => {};
+    $("#titulo").textContent = titulo || "openoposiciones";
+    $("header.cab").classList.toggle("dentro", !!titulo);
+    $("#cab-salir").innerHTML = titulo ? SALIDA[salida] || "" : "";
+    if ($("#volver")) $("#volver").addEventListener("click", inicio);
+    const a = $("#ir-inicio");
+    if (a) { if (titulo) a.removeAttribute("href"); else a.setAttribute("href", "./"); }
+    vista.innerHTML = html; window.scrollTo(0, 0);
+  };
 
-  // ---------- inicio: Estudiar y Estudio personalizado ----------
+  // ---------- inicio: Estudiar, Preguntas al azar y Por temas ----------
   function inicio() {
     // solo las preguntas que siguen en el banco (las quitadas, p. ej. con la clave corregida, no cuentan)
     const mias = Q.map(q => est.q[q.id]).filter(Boolean);
@@ -450,30 +457,23 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     let ac = 0, tot = 0; mias.forEach(r => { ac += r[1]; tot += r[0]; });
     const nt = Q.filter(q => toca(q.id)).length;
     pantalla(`<section class="panel inicio">
+      <div class="lema"><h2>Fisioterapia · OPE SERMAS 2026</h2><p class="cifras" id="cifras">${num(Q.length)} preguntas oficiales</p></div>
       <p class="estado"${vistas ? "" : " hidden"}>${vistas
-        ? `Llevas <b>${num(vistas)}</b> preguntas · <b>${Math.round(100 * ac / tot)} %</b> de aciertos${nt ? ` · <b>${num(nt)}</b> para repasar hoy` : ""}`
+        ? `<b>${num(vistas)}</b> preguntas · <b>${Math.round(100 * ac / tot)} %</b> aciertos${nt ? ` · <b>${num(nt)}</b> por repasar` : ""}`
         : ""}</p>
       ${avisoInicio(vistas)}
-      <button type="button" class="grande prim" id="estudiar">Estudiar<span>${nt ? `tus ${num(nt)} repasos de hoy y preguntas nuevas` : "primero tus fallos y lo que más cae en el SERMAS"}</span></button>
-      <button type="button" class="grande sec" id="ir-azar">Estudiar al azar<span>${SINC && !sinc.ses ? "recomendado si no tienes cuenta" : "preguntas de todo el banco, sin orden"}</span></button>
-      <button type="button" class="grande sec" id="filtrar">Estudio personalizado</button>
-      ${favs.length ? `<div class="favs" aria-label="Filtros favoritos">${favs.map((f, i) => { const m = filtrar(f).length;
-        return `<div class="fav-fila"><button type="button" class="fav" data-i="${i}"${m ? "" : " disabled"}><span class="estrella" aria-hidden="true">★</span><span class="fav-n">${esc(activos(f).join(" · "))}</span><span class="fav-c">${num(m)}</span></button><button type="button" class="fav-x" data-i="${i}" aria-label="Quitar de favoritos">×</button></div>`; }).join("")}</div>` : ""}
+      <button type="button" class="grande prim" id="estudiar">Estudiar</button>
+      <button type="button" class="grande sec" id="ir-azar">Preguntas al azar</button>
+      <button type="button" class="grande sec" id="filtrar">Por temas</button>
       ${CLASIF ? atajos() : `<p class="mas"><button type="button" class="enlace" id="ir-prog">Mi progreso</button></p>`}
     </section>`);
     $("#estudiar").addEventListener("click", () => estudiar());
     $("#ir-azar").addEventListener("click", () => estudiar(true));
     $("#filtrar").addEventListener("click", filtrarVista);
-    vista.querySelectorAll(".fav").forEach(b => b.addEventListener("click", () => estudiar(false, favs[+b.dataset.i])));
-    // quitar un favorito: primer toque pregunta («Quitar»), el segundo lo quita
-    vista.querySelectorAll(".fav-x").forEach(b => b.addEventListener("click", () => {
-      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Quitar"; b.classList.add("seguro"); return; }
-      favs.splice(+b.dataset.i, 1); guardarFavs(); inicio();
-    }));
     $("#ir-prog").addEventListener("click", progreso);
     if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", clasificacion);
   }
-  // inicio con clasificación: «Mi progreso» y «Clasificación» como dos botones, el segundo con tu puesto de la semana
+  // inicio con clasificación: «Clasificación», con tu puesto de la semana si participas, y «Mi progreso»
   const I_PROG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>`;
   const I_COPA = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg>`;
   function semanaMadrid() {   // como el servidor: lunes a domingo, hora de Madrid
@@ -485,27 +485,28 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     return Math.floor(Date.parse(f + "T00:00:00Z") / 86400000);
   }
   const flechaMov = n => n ? `<span class="mov ${n > 0 ? "sube" : "baja"}" role="img" aria-label="${n > 0 ? "has subido" : "has bajado"} ${Math.abs(n) === 1 ? "1 puesto" : Math.abs(n) + " puestos"}">${n > 0 ? "▲" : "▼"}${Math.abs(n)}</span>` : "";
-  function atajos() {
+  function botonClasif() {
     const s = sinc.ses;
-    let sub = "esta semana";
+    let sub = "";
     if (s && est.clasif && est.clasif.dentro) {
       let v = null; try { v = JSON.parse(localStorage.getItem(CLAVE + "-clasif-puesto") || "null"); } catch (e) {}
       let ref = null; try { ref = JSON.parse(localStorage.getItem(CLAVE + "-clasif-ref") || "null"); } catch (e) {}
       const r = ref && ref.id === s.id && ref.v && ref.v["semana/puntos"];
       const mov = r && r.dia === diaMadrid() && r.semana === semanaMadrid() && r.base != null && (r.dia + 3) % 7 >= CL_DIAS_SIN_FLECHA ? r.base - r.puesto : 0;
-      sub = v && v.id === s.id && v.semana === semanaMadrid() ? `vas <b>${num(v.puesto)}.º</b> esta semana${flechaMov(mov)}` : "esta semana";
+      sub = v && v.id === s.id && v.semana === semanaMadrid() ? `<b>${num(v.puesto)}.º</b> esta semana${flechaMov(mov)}` : "";
     }
+    return `${I_COPA}Clasificación${sub ? `<span class="sub">${sub}</span>` : ""}`;
+  }
+  function atajos() {
     return `<div class="atajos">
-      <button type="button" id="ir-prog">${I_PROG}Mi progreso<span class="sub">por temas</span></button>
-      <button type="button" class="destacado" id="ir-clasif-ini">${I_COPA}Clasificación<span class="sub">${sub}</span></button>
+      <button type="button" class="destacado" id="ir-clasif-ini">${botonClasif()}</button>
+      <button type="button" id="ir-prog">${I_PROG}Mi progreso</button>
     </div>`;
   }
 
   // ---------- filtrar ----------
   function filtrarVista() {
     pantalla(`<section class="panel">
-      ${volver}
-      <h2>Estudio personalizado</h2>
       <div class="filtros">
         <label class="campo" for="f-tema">Tema<select id="f-tema">${opciones(Object.entries(TEMAS), TEMAS[filtro.tema] ? filtro.tema : "", "Todos")}</select></label>
         <label class="campo" for="f-org">Convocatoria<select id="f-org">${opciones(ORGS.map(o => [o, o]), filtro.org, "Todas")}</select></label>
@@ -520,8 +521,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       <button class="prim ancho" id="f-ir" type="button"></button>
       <div class="acciones"><button class="sec" id="f-fav" type="button"></button><button class="sec" id="f-quitar" type="button">Quitar filtros</button></div>
       ${favs.length ? `<div class="campo">Tus favoritos<div class="lista-favs">${favs.map((f, i) => `<div class="fila-fav"><button type="button" class="enlace cargar" data-i="${i}">★ ${esc(activos(f).join(" · "))}</button><button type="button" class="enlace quitar" data-i="${i}" aria-label="Quitar de favoritos">Quitar</button></div>`).join("")}</div></div>` : ""}
-    </section>`);
-    enlazarVolver();
+    </section>`, "Por temas");
     const act = () => {
       const m = filtrar().length, hay = activos().length, i = favs.findIndex(f => mismo(f, filtro));
       $("#f-ir").textContent = m ? `Estudiar ${num(m)} preguntas` : "Ninguna pregunta: quita algún filtro";
@@ -554,10 +554,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // Orden: 1) fallos que ya pueden volver (a las ~10 preguntas); 2) repasos de hoy (los más atrasados primero);
   // 3) nuevas, de más a menos relevantes; 4) sin nada pendiente, las que peor llevas.
   // alAzar: las nuevas y los repasos salen al azar, sin el orden de relevancia.
-  // f: filtro de la sesión (desde «Estudio personalizado» o un favorito); sin él, todo el banco.
+  // f: filtro de la sesión (desde «Por temas»); sin él, todo el banco.
   function estudiar(alAzar = false, f = SIN_FILTRO) {
     const pool = barajar(filtrar(f)).sort((a, b) => b.rel - a.rel);
     if (!pool.length) return inicio();
+    const titulo = f !== SIN_FILTRO ? "Por temas" : alAzar ? "Preguntas al azar" : "Estudiar";
     const recientes = [];
     let hechas = 0, aciertos = 0;
     const siguiente = () => {
@@ -579,15 +580,16 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const acierto = q => { const r = R(q); return r ? r[1] / r[0] : 0; };
       return azar(barajar(resto).sort((a, b) => acierto(a) - acierto(b)).slice(0, 40));
     };
+    // al salir: directo al inicio; si está en la clasificación, el botón del inicio se pone al día solo
+    const salir = () => { inicio(); if (hechas) actualizarPuesto(); };
+    // solo cuando se acaban las preguntas del filtro
     const final = () => {
       pantalla(`<section class="panel">
         <h2>${hechas ? "Buen trabajo" : "Sin respuestas"}</h2>
         ${hechas ? `<div class="resumen"><div class="dato"><span class="v">${aciertos}/${hechas}</span><span class="k">aciertos</span></div><div class="dato"><span class="v">${Math.round(100 * aciertos / hechas)} %</span><span class="k">en esta sesión</span></div></div>` : ""}
         ${f.nuevas || f.fallos ? `<p class="nota">${f.fallos ? "Ya no te quedan fallos con estos filtros." : "Ya has visto todas las preguntas con estos filtros."}</p>` : ""}
-        <p class="exito" id="cl-subida"></p>
-        <div class="acciones"><button class="prim" id="otra" type="button">Inicio</button></div></section>`);
-      $("#otra").addEventListener("click", inicio);
-      if (hechas) avisarSubida();
+        <div class="acciones"><button class="prim" id="otra" type="button">Inicio</button></div></section>`, titulo);
+      $("#otra").addEventListener("click", salir);
     };
     const pintar = () => {
       const q = siguiente();
@@ -596,10 +598,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const r = est.q[q.id];
       const marca = !r ? "Nueva" : r[2] > 0 ? "La fallaste" : vence(r) <= HOY() ? "Repaso" : "Repaso adelantado";
       pantalla(`<section class="panel">
-        <div class="barra"><button type="button" class="enlace" id="terminar">← Terminar</button><span class="nota">${hechas ? `${aciertos} de ${hechas} bien` : ""}</span></div>
-        ${tarjeta(q, marca, `<div id="tras" hidden></div>`)}
+        ${tarjeta(q, marca, hechas ? `${aciertos} de ${hechas} bien` : "", `<div id="tras" hidden></div>`)}
         <button class="prim ancho" id="sig" type="button" hidden>Siguiente</button>
-      </section>`);
+      </section>`, titulo, "terminar");
       const btns = [...vista.querySelectorAll("ol.ops button")];
       const responder = k => {
         if (btns[0].disabled) return;
@@ -608,14 +609,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         hechas++; if (ok) aciertos++;
         anotar(q.id, ok);
         const t = $("#tras"); t.hidden = false;
-        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div>${EXPL[q.id] ? `<p class="explica">${esc(EXPL[q.id])}</p>` : ""}${q.nota ? `<p class="nota-preg">${esc(q.nota)}</p>` : ""}<details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
+        t.innerHTML = `<div class="veredicto ${ok ? "ok" : "mal"}">${ok ? "Correcta" : `Incorrecta · es la ${L[q.c]}`}</div>${EXPL[q.id] ? `<p class="explica">${esc(EXPL[q.id])}</p>` : ""}${q.nota ? `<p class="nota-preg">${esc(q.nota)}</p>` : ""}<p class="tema-preg">${esc(TEMAS[q.tema] || "Otros")}</p><details class="fuentes"><summary>Examen</summary>${fuenteTxt(q)}</details>`;
         $("#sig").hidden = false; $("#sig").focus({ preventScroll: true });
       };
       btns.forEach(b => b.addEventListener("click", () => responder(+b.dataset.k)));
       $("#sig").addEventListener("click", pintar);
-      $("#terminar").addEventListener("click", final);
+      $("#terminar").addEventListener("click", salir);
       const tecla = ev => {
-        if (ev.target.matches("input, select, textarea")) return;
+        if (ev.target.matches("input, select, textarea") || ev.key === "Enter" && ev.target.closest("header")) return;
         const k = "abcde".indexOf(ev.key.toLowerCase());
         if (k >= 0 && k < q.op.length) responder(k);
         else if (ev.key === "Enter" && !$("#sig").hidden) { ev.preventDefault(); pintar(); }
@@ -647,20 +648,17 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     Q.forEach(q => { const t = porTema[q.tema] || (porTema[q.tema] = [0, 0, 0, 0]); t[0]++; const r = est.q[q.id]; if (r) { t[1]++; t[2] += r[1]; t[3] += r[0]; } });
     const fallos = Q.filter(q => toca(q.id)).length;
     pantalla(`<section class="panel">
-      ${volver}
-      <h2>Mi progreso</h2>
       <div class="resumen">
         <div class="dato"><span class="v">${num(vistas)}</span><span class="k">vistas de ${num(Q.length)}</span></div>
         <div class="dato"><span class="v">${tot ? Math.round(100 * ac / tot) : 0} %</span><span class="k">aciertos</span></div>
         <div class="dato"><span class="v">${num(fallos)}</span><span class="k">para repasar hoy</span></div>
       </div>
-      <details open><summary>Por temas</summary><div class="tabla-env"><table class="temas"><thead><tr><th>Tema</th><th class="n">Vistas</th><th class="n">Aciertos</th></tr></thead><tbody>
+      <details><summary>Por temas</summary><div class="tabla-env"><table class="temas"><thead><tr><th>Tema</th><th class="n">Vistas</th><th class="n">Aciertos</th></tr></thead><tbody>
       ${filasTemas(porTema)}
       </tbody></table></div></details>
       ${avisoProgreso()}
       <div class="acciones"><button class="sec" id="borrar" type="button">Borrar mi progreso</button><span class="nota" id="borrar-nota"></span></div>
-    </section>`);
-    enlazarVolver();
+    </section>`, "Mi progreso");
     $("#borrar").addEventListener("click", ev => {
       const b = ev.currentTarget;
       if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar."; return; }
@@ -877,7 +875,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
   document.addEventListener("click", e => { if (e.target.closest('a[href="#cuenta"]')) { e.preventDefault(); if (SINC) cuenta(); } });
   const irInicio = $("#ir-inicio");   // el logo y el título (los pone scripts/web.py) vuelven al inicio
-  if (irInicio) irInicio.addEventListener("click", e => { e.preventDefault(); inicio(); });
+  if (irInicio) irInicio.addEventListener("click", e => { e.preventDefault(); if (irInicio.hasAttribute("href")) inicio(); });
 
   // ---- modo claro / oscuro: por defecto, el del sistema; el botón lo fija y se recuerda en este dispositivo ----
   const LUNA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>`;
@@ -957,14 +955,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       <p class="error" id="c-err" role="alert"></p>
       <button type="submit" class="prim ancho" id="c-ir">Recuperar mi cuenta</button>
       <p class="letra-peq">¿Tampoco tienes el código? Si tienes la sesión abierta en otro dispositivo, cambia la contraseña desde allí, en «Mi cuenta». Si no, no se puede recuperar: nadie tiene tu clave, tampoco quien hace esta web. Tu progreso sigue en cada dispositivo donde lo usaste.</p>`;
-    pantalla(`<section class="panel">${volver}<h2>${modo === "recuperar" ? "Recuperar la cuenta" : "Mi cuenta"}</h2>
+    pantalla(`<section class="panel">
       ${avisoSesion && modo !== "recuperar" ? `<p class="error">${esc(avisoSesion)}</p>` : ""}
       ${modo === "recuperar" ? "" : `<p class="nota">Guarda tu progreso para no perderlo y úsalo en el móvil y en el ordenador. <b>Gratis, sin email ni datos personales</b>: inventa un usuario.</p>
       <div class="pestanas" role="tablist"><button type="button" role="tab" data-m="crear" aria-selected="${modo === "crear"}">Crear cuenta</button><button type="button" role="tab" data-m="entrar" aria-selected="${modo === "entrar"}">Ya tengo cuenta</button></div>`}
       <form class="bloque" id="c-form" novalidate>${cuerpo}</form>
       ${PRIVADO}
-    </section>`);
-    enlazarVolver();
+    </section>`, modo === "recuperar" ? "Recuperar cuenta" : "Mi cuenta");
     vista.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => cuenta(b.dataset.m)));
     if ($("#c-olvido")) $("#c-olvido").addEventListener("click", () => cuenta("recuperar"));
     const err = t => { $("#c-err").textContent = t || ""; };
@@ -1034,7 +1031,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       <div class="acciones"><button type="button" class="sec" id="k-copiar">Copiar</button><button type="button" class="sec" id="k-bajar">Descargar .txt</button><span class="nota" id="k-nota"></span></div>
       <div class="casillas"><label><input type="checkbox" id="k-ok"> Lo he guardado en un sitio seguro</label></div>
       <button type="button" class="prim ancho" id="k-seguir" disabled>Continuar</button>
-    </section>`);
+    </section>`, "Mi cuenta", "");
     $("#k-copiar").addEventListener("click", async () => { try { await navigator.clipboard.writeText(codigo); $("#k-nota").textContent = "Copiado."; } catch (e) { $("#k-nota").textContent = "No se pudo copiar: selecciónalo a mano."; } });
     $("#k-bajar").addEventListener("click", () => {
       const txt = `OpenOposiciones · código de recuperación\n\nUsuario: ${ses.usuario}\nCódigo: ${codigo}\n\nSirve para entrar si olvidas la contraseña. Guárdalo en un sitio seguro.\nhttps://openoposiciones.github.io\n`;
@@ -1048,7 +1045,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
 
   function cuentaConSesion(mensaje) {
-    pantalla(`<section class="panel">${volver}<h2>Mi cuenta</h2>
+    pantalla(`<section class="panel">
       ${mensaje ? `<p class="exito">${mensaje}</p>` : ""}
       <div class="estado-cuenta"><span><span class="marca-ok">✓</span> Guardado en la cuenta <b>${esc(ses.usuario)}</b></span><span class="s${errorSinc ? " mal" : ""}" data-estado-sinc>${textoEstado()}</span></div>
       <p class="letra-peq">Tu progreso se guarda solo mientras estudias, no tienes que hacer nada. Para usarlo en otro dispositivo, abre esta web allí y entra con el mismo usuario y contraseña.</p>
@@ -1076,8 +1073,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         </div>
       </div>
       <p class="letra-peq">Tu progreso es privado: solo tú puedes verlo, ni siquiera quien hace esta web. Las cuentas sin usar en 2 años se borran.${dentro() ? " En la clasificación solo se ven tu alias y cuántas preguntas llevas respondidas y acertadas." : ""} <a href="como-funciona.html#cuenta">Cómo funciona la cuenta</a></p>
-    </section>`);
-    enlazarVolver();
+    </section>`, "Mi cuenta");
     if ($("#s-cl-entrar")) $("#s-cl-entrar").addEventListener("click", clasificacion);
     if ($("#s-cl-alias")) $("#s-cl-alias").addEventListener("click", () => formAlias(true));
     if ($("#s-cl-salir")) $("#s-cl-salir").addEventListener("click", ev => salirClasif(ev.currentTarget, "#s-cl-nota"));
@@ -1168,10 +1164,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const verClasif = (periodo, orden) => api("GET", `/clasificacion/${ses.id}?periodo=${periodo}&orden=${orden}`, { token: ses.token });
   // guarda tu puesto semanal por puntos y devuelve cuántos has subido desde la última vez
   function apuntarPuesto(d) {
-    if (d.periodo !== "semana" || d.orden !== "puntos" || !d.yo) return 0;
-    const v = leerJ(CL_PUESTO), subida = v && v.id === ses.id && v.semana === d.semana ? v.puesto - d.yo.puesto : 0;
+    if (d.periodo !== "semana" || d.orden !== "puntos" || !d.yo) return;
     ponerJ(CL_PUESTO, { id: ses.id, semana: d.semana, puesto: d.yo.puesto });
-    return Math.max(0, subida);
   }
   // Cuántos puestos has subido (+) o bajado (-) desde el principio del día, en esta vista. Solo guarda tu puesto, en este dispositivo.
   // La referencia es el último puesto que viste el día anterior; el lunes y el martes de la semanal no se compara (todos empiezan en 0).
@@ -1198,15 +1192,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     if (v.arriba) return `A ${con(Math.floor(dif + 1e-9) + 1)} de pasar a ${nom}.`;
     return dif < CL_EMPATE ? `Vas primero, a la par de ${nom}.` : `Vas primero, con ${con(Math.round(dif))} de ventaja sobre ${nom}.`;
   }
-  async function avisarSubida() {
+  async function actualizarPuesto() {   // tras estudiar: tu puesto al día en el botón del inicio
     if (!dentro()) return;
-    const destino = $("#cl-subida");
     try {
       await subir(); await enviarClasif(true);
       const dv = await verClasif("semana", "puntos");
       movimiento(dv, true);
-      const n = apuntarPuesto(dv);
-      if (n && destino.isConnected) destino.textContent = `Has subido ${n === 1 ? "1 puesto" : num(n) + " puestos"} esta semana.`;
+      apuntarPuesto(dv);
+      if ($("#ir-clasif-ini")) $("#ir-clasif-ini").innerHTML = botonClasif();
     } catch (e) {}
   }
 
@@ -1233,20 +1226,17 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
 
   function sinCuentaClasif() {
-    pantalla(`<section class="panel">${volver}<h2>Clasificación</h2>
-      <p>Compara cada semana tu ritmo con el de otras personas que preparan la OPE: preguntas respondidas, aciertos y puntos, como en el examen.</p>
-      <p class="nota">Para entrar necesitas una cuenta. Es gratis y sin email ni datos personales: inventa un usuario. Además, tu progreso queda guardado y lo puedes usar en el móvil y el ordenador.</p>
-      <p class="nota">En la clasificación solo se ve un alias que eliges tú.</p>
+    pantalla(`<section class="panel">
+      <p>Necesitas una cuenta para ver la clasificación.</p>
       <div class="acciones"><button type="button" class="prim" id="cl-cuenta">Crear cuenta</button><button type="button" class="sec" id="cl-tengo">Ya tengo cuenta</button></div>
-    </section>`);
-    enlazarVolver();
+    </section>`, "Clasificación");
     $("#cl-cuenta").addEventListener("click", () => cuenta());
     $("#cl-tengo").addEventListener("click", () => { cuenta(); const b = $('.pestanas button[data-m="entrar"]'); if (b) b.click(); });
   }
 
   function formAlias(cambiar) {
     clVez++;
-    pantalla(`<section class="panel">${volver}<h2>${cambiar ? "Cambiar alias" : "Clasificación"}</h2>
+    pantalla(`<section class="panel">
       ${cambiar ? "" : `<p class="nota">En la clasificación solo aparecen tu alias y cuántas preguntas llevas respondidas y acertadas. Todo lo demás sigue siendo solo tuyo.</p>
       <p class="nota">Tus cifras se actualizan solas mientras estudias. Puedes salir cuando quieras desde «Mi cuenta».</p>`}
       <form class="bloque" id="cl-form" novalidate>
@@ -1254,8 +1244,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         <p class="error" id="cl-err" role="alert"></p>
         <button type="submit" class="prim ancho" id="cl-entrar">${cambiar ? "Guardar alias" : "Entrar"}</button>
       </form>
-    </section>`);
-    enlazarVolver();
+    </section>`, cambiar ? "Cambiar alias" : "Clasificación");
     $("#cl-form").addEventListener("submit", async ev => {
       ev.preventDefault();
       const b = $("#cl-entrar"), err = t => { $("#cl-err").textContent = t; };
@@ -1295,18 +1284,16 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   async function tablaClasif() {
     const vez = ++clVez;
     const pestanas = (clase, attr, sel, vals) => `<div class="pestanas ${clase}" role="tablist">${vals.map(([v, t]) => `<button type="button" role="tab" data-${attr}="${v}" aria-selected="${v === sel}">${t}</button>`).join("")}</div>`;
-    pantalla(`<section class="panel">${volver}<h2>Clasificación</h2>
+    pantalla(`<section class="panel">
       ${pestanas("", "p", clPeriodo, [["semana", "Esta semana"], ["total", "Desde el principio"]])}
       <div id="cl-resumen"><p class="nota">Cargando…</p></div>
       ${pestanas("cuatro", "o", clOrden, [["puntos", "Puntos"], ["resp", "Respondidas"], ["ac", "Aciertos"], ["pct", "% aciertos"]])}
       <div id="cl-tabla" class="tabla-env"></div>
-      <p class="letra-peq"><button type="button" class="enlace" id="cl-alias-b">Cambiar alias</button> · <button type="button" class="enlace" id="cl-salir">Salir de la clasificación</button> <span class="nota" id="cl-nota"></span></p>
-    </section>`);
-    enlazarVolver();
+      <p class="letra-peq"><button type="button" class="enlace" id="cl-alias-b">Cambiar alias</button></p>
+    </section>`, "Clasificación");
     vista.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { clPeriodo = b.dataset.p; tablaClasif(); }));
     vista.querySelectorAll("[data-o]").forEach(b => b.addEventListener("click", () => { clOrden = b.dataset.o; tablaClasif(); }));
     $("#cl-alias-b").addEventListener("click", () => formAlias(true));
-    $("#cl-salir").addEventListener("click", ev => salirClasif(ev.currentTarget, "#cl-nota"));
 
     const clave = `${clPeriodo}/${clOrden}`, cache = leerJ(CL_VISTA);
     const vistas = cache && cache.id === ses.id ? cache.vistas : {};
