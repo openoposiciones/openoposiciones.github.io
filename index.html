@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=ef06fdf4e0" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=ef06fdf4e0">
+<link rel="icon" href="iconos/favicon-32.png?v=68dae31c72" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=68dae31c72">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -63,13 +63,14 @@ body { font: 17px/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; padd
 .envoltura { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papel); }
 
-header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); padding-block: 8px 4px; display: flex; align-items: center; gap: 10px; }
+header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); padding-block: 12px; display: flex; align-items: center; gap: 10px;
+  /* línea fina de lado a lado de la pantalla (border-image no crea desplazamiento horizontal) */
+  border-bottom: 1px solid transparent; border-image: conic-gradient(var(--linea) 0 0) 1 / 0 0 1px 0 / 0 100vmax; }
 h1 { font: 600 clamp(18px, 5.2vw, 22px)/1.25 var(--f-titulo); letter-spacing: -.02em; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.01em; margin: 0; }
-.cifras { margin: 0; color: var(--tinta-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 b, strong { font-weight: 500; }
 
-section.panel { padding-block: 10px 12px; display: grid; gap: 12px; }
+section.panel { padding-block: 24px 20px; display: grid; gap: 20px; }
 section.panel p { margin: 0; }
 .nota { font-size: 15px; color: var(--tinta-2); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
@@ -79,14 +80,18 @@ button:disabled { opacity: .4; cursor: default; }
 /* inicio */
 /* los botones crecen (hasta un tope) para aprovechar el alto de la pantalla; si falta sitio, se quedan en lo justo */
 header.cab:not(.dentro) ~ main { flex: 1; display: flex; flex-direction: column; }
-section.inicio { flex: 1; display: flex; flex-direction: column; gap: clamp(10px, 5.5dvh - 26px, 16px); padding-block: clamp(4px, 5.5dvh - 32px, 12px) 12px; }
+section.inicio { flex: 1; display: flex; flex-direction: column; gap: clamp(10px, 4dvh - 14px, 18px); padding-block: clamp(12px, 5dvh - 14px, 28px) 20px; }
 .inicio button.grande { flex: 1 0 auto; max-height: 82px; align-content: center; }
 .inicio .atajos button { padding: clamp(14px, 6dvh - 22px, 22px) 16px; gap: 8px; }
-.lema { display: grid; margin-bottom: 4px; }
-.lema h2 { font-size: 17px; }
-.lema .cifras { font-size: 14px; line-height: 1.35; }
-.estado { color: var(--tinta-2); font-size: 14px; }
-.estado b { color: var(--tinta); font-weight: 500; }
+.inicio h2 { font-size: clamp(16px, 5.2vw, 19px); margin-bottom: clamp(4px, 4dvh - 20px, 14px); }
+/* sin respuestas no hay cifras: ese sitio se reparte entre los bloques */
+.inicio.nueva { gap: clamp(10px, 5dvh - 20px, 22px); padding-top: clamp(12px, 8dvh - 32px, 36px); }
+.inicio.nueva h2 { margin-bottom: clamp(6px, 8dvh - 40px, 26px); }
+.inicio.nueva .atajos { margin-top: clamp(6px, 6dvh - 28px, 22px); }
+/* tus cifras: bloque propio, separado solo por el espacio */
+.cifras-inicio { display: flex; justify-content: space-between; gap: 12px; margin-bottom: clamp(6px, 4dvh - 18px, 16px); color: var(--tinta-2); font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.cifras-inicio span { display: grid; }
+.cifras-inicio b { color: var(--tinta); font-size: 17px; font-weight: 500; }
 button.grande { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; text-align: left; width: 100%; padding: 16px 44px 16px 18px; border: 0; border-radius: 14px; font: 500 23px/1.25 var(--f-texto); cursor: pointer; }
 button.grande::after { content: "›"; position: absolute; right: 18px; top: 50%; transform: translateY(-52%); font: 400 30px/1 var(--f-texto); opacity: .6; }
 .inicio button.grande { padding: 11px 44px 11px 18px; font-size: 23px; }  /* que no lo pise button.prim / button.sec */
@@ -94,7 +99,7 @@ button.grande.prim { background: var(--acento); color: var(--sobre-acento); }
 button.grande.sec { background: var(--relleno); color: var(--tinta); }
 button.grande.sec:active { background: var(--relleno-2); }
 .mas { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; }
-.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: clamp(6px, 3dvh - 11px, 14px); }
 .atajos button { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 11px 14px 12px; border: 0; border-radius: 14px; background: var(--relleno); color: var(--tinta); font: 500 17px/1.2 var(--f-texto); text-align: left; cursor: pointer; }
 .atajos button:active { background: var(--relleno-2); }
 .atajos button svg { color: var(--acento); }
@@ -120,17 +125,17 @@ button.sec { background: var(--relleno); color: var(--tinta); }
 button.ancho { width: 100%; padding: 15px 18px; }
 
 /* filtros */
-.filtros { display: grid; gap: 10px; }
-label.campo, div.campo { display: grid; gap: 4px; font-size: 15px; color: var(--tinta-2); }
+.filtros { display: grid; gap: 18px; }
+label.campo, div.campo { display: grid; gap: 7px; font-size: 15px; color: var(--tinta-2); }
 select, input[type="search"], input[type="number"] { font: 17px var(--f-texto); color: var(--tinta); background: var(--relleno); border: 0; border-radius: 10px; padding: 11px 12px; width: 100%; appearance: none; -webkit-appearance: none; }
 select { background-image: linear-gradient(45deg, transparent 50%, var(--tinta-2) 50%), linear-gradient(135deg, var(--tinta-2) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
 .dos { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
-.casillas { display: grid; gap: 2px; }
+.casillas { display: grid; gap: 6px; }
 .casillas label { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 6px 0; color: var(--tinta); }
 input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--acento); margin: 0; }
 
 /* la pregunta */
-article.preg { display: grid; gap: 10px; }
+article.preg { display: grid; gap: 16px; }
 /* «Siguiente», siempre a la vista: pegado abajo si la explicación no cabe */
 #sig { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 12px var(--papel); }
 .preg-cab { display: flex; gap: 6px; font-size: 14px; color: var(--tinta-2); flex-wrap: wrap; }
@@ -138,9 +143,9 @@ article.preg { display: grid; gap: 10px; }
 .tema-preg { font-size: 14px; color: var(--tinta-2); }
 details.caso { background: var(--relleno); border-radius: var(--radio); padding: 12px 14px; font-size: 16px; }
 details.caso summary { cursor: pointer; font-weight: 500; color: var(--tinta); }
-.enun { font-weight: 500; font-size: 18px; line-height: 1.35; }
-ol.ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-ol.ops button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 6px; font: 17px/1.35 var(--f-texto); color: var(--tinta); background: var(--relleno); border: 2px solid transparent; border-radius: var(--radio); padding: 10px 12px; cursor: pointer; }
+.enun { font-weight: 500; font-size: 18px; line-height: 1.42; margin-bottom: 4px; }
+ol.ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+ol.ops button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 6px; font: 17px/1.35 var(--f-texto); color: var(--tinta); background: var(--relleno); border: 2px solid transparent; border-radius: var(--radio); padding: 13px 14px; cursor: pointer; }
 ol.ops button .l { font-weight: 500; color: var(--tinta-2); }
 ol.ops button:active:not(:disabled) { background: var(--relleno-2); }
 ol.ops button.elegida { border-color: var(--acento); background: var(--acento-suave); }
@@ -153,15 +158,15 @@ ol.ops button:disabled { cursor: default; opacity: 1; }
 .veredicto.ok { color: var(--ok); } .veredicto.mal { color: var(--mal); } .veredicto.blanco { color: var(--aviso); }
 .fuentes { font-size: 14px; color: var(--tinta-2); }
 table.temas tr.grupo th { text-align: left; padding-top: 12px; font-size: 13px; color: var(--tinta-2); font-weight: 600; }
-#tras { display: grid; gap: 7px; }
-.explica { font-size: 15px; line-height: 1.45; }
+#tras { display: grid; gap: 12px; margin-top: 8px; }
+.explica { font-size: 16px; line-height: 1.5; }
 .nota-preg { font-size: 14px; color: var(--tinta-2); font-style: italic; }
 .progreso { height: 3px; background: var(--relleno); border-radius: 2px; overflow: hidden; }
 .progreso i { display: block; height: 100%; background: var(--acento); }
 
 /* resultados y progreso */
-.resumen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.dato { background: var(--relleno); border-radius: var(--radio); padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.resumen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.dato { background: var(--relleno); border-radius: var(--radio); padding: 14px; display: grid; gap: 4px; align-content: start; }
 .dato .v { font: 500 24px/1.1 var(--f-texto); font-variant-numeric: tabular-nums; }
 .dato .k { font-size: 13px; line-height: 1.3; color: var(--tinta-2); }
 table.temas { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
@@ -224,10 +229,12 @@ details > summary { cursor: pointer; color: var(--tinta-2); font-size: 15px; pad
 details.fuentes summary { font-size: 14px; }
 /* el pie, solo en el inicio y al fondo de la pantalla */
 .dentro ~ footer { display: none; }
-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--tinta-2); display: grid; gap: 6px; }
+footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--tinta-2); display: grid; gap: 10px; }
 footer b { font-weight: 500; }
 footer details summary { font-size: 13px; }
 footer details.mas-info { margin-top: 2px; }
+/* si el inicio ya avisa arriba, no se repite en el pie */
+main:has(.aviso-copia-inicio) ~ footer #pie-cuenta { display: none; }
 #pie-cuenta a { color: var(--acento); font-size: 15px; font-weight: 500; text-decoration: none; }
 footer details p { margin: 6px 0 0; }
 @media (prefers-reduced-motion: no-preference) { ol.ops button, button.grande, .progreso i { transition: background-color .15s, border-color .15s, width .25s; } }
@@ -259,13 +266,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=ef06fdf4e0" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=68dae31c72" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=ef06fdf4e0" alt="">
+    <img src="iconos/icono-192.png?v=68dae31c72" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -287,7 +294,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=ef06fdf4e0"></script>
+<script src="banco.js?v=68dae31c72"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -456,11 +463,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const vistas = mias.length;
     let ac = 0, tot = 0; mias.forEach(r => { ac += r[1]; tot += r[0]; });
     const nt = Q.filter(q => toca(q.id)).length;
-    pantalla(`<section class="panel inicio">
-      <div class="lema"><h2>Fisioterapia · OPE SERMAS 2026</h2><p class="cifras" id="cifras">${num(Q.length)} preguntas oficiales</p></div>
-      <p class="estado"${vistas ? "" : " hidden"}>${vistas
-        ? `<b>${num(vistas)}</b> preguntas · <b>${Math.round(100 * ac / tot)} %</b> aciertos${nt ? ` · <b>${num(nt)}</b> por repasar` : ""}`
-        : ""}</p>
+    pantalla(`<section class="panel inicio${vistas ? "" : " nueva"}">
+      <h2>Fisioterapia · OPE SERMAS 2026</h2>
+      ${vistas ? `<div class="cifras-inicio"><span id="cifras"><b>${num(vistas)}/${num(Q.length)}</b> preguntas oficiales</span><span><b>${Math.round(100 * ac / tot)} %</b> aciertos</span><span><b>${num(nt)}</b> por repasar</span></div>` : ""}
       ${avisoInicio(vistas)}
       <button type="button" class="grande prim" id="estudiar">Estudiar</button>
       <button type="button" class="grande sec" id="ir-azar">Preguntas al azar</button>
@@ -860,13 +865,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     b.setAttribute("aria-label", ses ? `Mi cuenta (${ses.usuario})` : "Mi cuenta: crear una cuenta o entrar");
     $("#pie-cuenta").innerHTML = !SINC
       ? 'Tu progreso se guarda solo en este dispositivo y <b>se borra si borras los datos del navegador o desinstalas la app</b>. Para estudiar durante meses, mejor el <a href="como-funciona.html#anki">mazo de Anki</a>.'
-      : ses ? "" : '<a href="#cuenta">Crea una cuenta para guardar el progreso</a>';
+      : ses ? "" : '<a href="#cuenta">Crea una cuenta para no perder el progreso</a>';
   }
   function avisoInicio(vistas) {
     if (!SINC) return vistas >= 30 ? `<p class="aviso-copia-inicio">Tu progreso solo está en este navegador. Para estudiar durante meses, mejor <a href="como-funciona.html#anki">el mazo de Anki</a>.</p>` : "";
     if (avisoSesion) return `<p class="aviso-copia-inicio mal">${esc(avisoSesion)} <a href="#cuenta">${/vuelve a entrar/.test(avisoSesion) ? "Entrar" : "Mi cuenta"}</a></p>`;
     if (ses) return `<p class="aviso-copia-inicio${errorSinc ? " mal" : ""}" data-estado-sinc="corto">${textoEstado(true)}</p>`;
-    return vistas >= 30 ? `<p class="aviso-copia-inicio">Tu progreso solo está en este navegador. <a href="#cuenta">Crea una cuenta</a> para no perderlo y usarlo en otros dispositivos.</p>` : "";
+    return vistas >= 30 ? `<p class="aviso-copia-inicio"><a href="#cuenta">Crea una cuenta para no perder el progreso</a></p>` : "";
   }
   function avisoProgreso() {
     if (!SINC) return `<div class="aviso-copia"><b>Este progreso no tiene copia.</b> Vive solo en este navegador: si borras sus datos, desinstalas la app o cambias de móvil, se pierde. Si vas a estudiar durante meses, usa el <a href="como-funciona.html#anki">mazo de Anki</a>.</div>`;
