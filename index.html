@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=2c88344312" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=2c88344312">
+<link rel="icon" href="iconos/favicon-32.png?v=703905ffe4" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=703905ffe4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -264,13 +264,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=2c88344312" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=703905ffe4" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=2c88344312" alt="">
+    <img src="iconos/icono-192.png?v=703905ffe4" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -292,7 +292,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=2c88344312"></script>
+<script src="banco.js?v=703905ffe4"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -461,6 +461,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const vistas = mias.length;
     let ac = 0, tot = 0; mias.forEach(r => { ac += r[1]; tot += r[0]; });
     const nt = Q.filter(q => toca(q.id)).length;
+    trasCuentaClasif = false;
     pantalla(`<section class="panel inicio${vistas ? "" : " nueva"}">
       <h2>Fisioterapia · OPE SERMAS 2026</h2>
       ${vistas ? `<div class="cifras-inicio"><span id="cifras"><b>${num(vistas)}/${num(Q.length)}</b> preguntas oficiales</span><span><b>${Math.round(100 * ac / tot)} %</b> aciertos</span><span><b>${num(nt)}</b> por repasar</span></div>` : ""}
@@ -497,7 +498,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const r = ref && ref.id === s.id && ref.v && ref.v["semana/puntos"];
       const mov = r && r.dia === diaMadrid() && r.semana === semanaMadrid() && r.base != null && (r.dia + 3) % 7 >= CL_DIAS_SIN_FLECHA ? r.base - r.puesto : 0;
       sub = v && v.id === s.id && v.semana === semanaMadrid() ? `<b>${num(v.puesto)}.º</b> esta semana${flechaMov(mov)}` : "";
-    }
+    } else if (invitar()) sub = "Mira tu puesto";
     return `${I_COPA}Clasificación${sub ? `<span class="sub">${sub}</span>` : ""}`;
   }
   function atajos() {
@@ -876,7 +877,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     if (ses) return `<div class="aviso-copia" data-estado-sinc="corto">${textoEstado(true)}</div>`;
     return `<div class="aviso-copia"><b>Este progreso no tiene copia.</b> Vive solo en este navegador: si borras sus datos, desinstalas la app o cambias de móvil, se pierde. <a href="#cuenta">Crea una cuenta gratis</a>: sin email ni datos personales.</div>`;
   }
-  document.addEventListener("click", e => { if (e.target.closest('a[href="#cuenta"]')) { e.preventDefault(); if (SINC) cuenta(); } });
+  document.addEventListener("click", e => { if (e.target.closest('a[href="#cuenta"]')) { e.preventDefault(); trasCuentaClasif = false; if (SINC) cuenta(); } });
   const irInicio = $("#ir-inicio");   // el logo y el título (los pone scripts/web.py) vuelven al inicio
   if (irInicio) irInicio.addEventListener("click", e => { e.preventDefault(); if (irInicio.hasAttribute("href")) inicio(); });
 
@@ -1006,7 +1007,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           const antes = Object.keys(est.q).length;
           if (await unirCon(c.datos)) { ses.pendiente = true; guardarSes(); subir(); }
           const ahora = Object.keys(est.q).length;
-          return cuentaConSesion(antes ? `Has entrado. Lo de este dispositivo se ha unido con lo de tu cuenta: llevas ${num(ahora)} preguntas.` : `Has entrado. Recuperado tu progreso: ${num(ahora)} preguntas.`);
+          return trasCuenta(antes ? `Has entrado. Lo de este dispositivo se ha unido con lo de tu cuenta: llevas ${num(ahora)} preguntas.` : `Has entrado. Recuperado tu progreso: ${num(ahora)} preguntas.`);
         }
         // recuperar con el código: contraseña nueva y código nuevo (el usado deja de valer)
         const pr = await cripto.deCodigo(codigoTxt, salB);
@@ -1044,7 +1045,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       $("#k-nota").textContent = "Descargado.";
     });
     $("#k-ok").addEventListener("change", e => { $("#k-seguir").disabled = !e.target.checked; });
-    $("#k-seguir").addEventListener("click", () => cuentaConSesion(motivo === "nueva" ? "Listo: tu progreso se guardará en la cuenta mientras estudias." : ""));
+    $("#k-seguir").addEventListener("click", () => trasCuenta(motivo === "nueva" ? "Listo: tu progreso se guardará en la cuenta mientras estudias." : ""));
+  }
+
+  // quien vino a crear la cuenta (o a entrar) desde la clasificación vuelve a ella; el resto, a «Mi cuenta»
+  let trasCuentaClasif = false;
+  function trasCuenta(mensaje) {
+    if (!trasCuentaClasif) return cuentaConSesion(mensaje);
+    trasCuentaClasif = false; clasificacion();
   }
 
   function cuentaConSesion(mensaje) {
@@ -1206,6 +1214,10 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     } catch (e) {}
   }
 
+  // invitación discreta en el botón del inicio, para quien ya ha estudiado algo y nunca ha participado (quien se salió no la ve)
+  const CL_INVITAR = 10;   // respondidas
+  const invitar = () => CLASIF && !est.clasif && Q.filter(q => est.q[q.id]).length >= CL_INVITAR;
+
   function bloqueClasif() {
     if (!CLASIF) return "";
     return `<div class="bloque"><h3>Clasificación</h3>
@@ -1230,11 +1242,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 
   function sinCuentaClasif() {
     pantalla(`<section class="panel">
-      <p>Necesitas una cuenta para ver la clasificación.</p>
+      <p>Compárate con otras personas que preparan la OPE. Necesitas una cuenta: es gratis y sin email.</p>
       <div class="acciones"><button type="button" class="prim" id="cl-cuenta">Crear cuenta</button><button type="button" class="sec" id="cl-tengo">Ya tengo cuenta</button></div>
     </section>`, "Clasificación");
-    $("#cl-cuenta").addEventListener("click", () => cuenta());
-    $("#cl-tengo").addEventListener("click", () => { cuenta(); const b = $('.pestanas button[data-m="entrar"]'); if (b) b.click(); });
+    $("#cl-cuenta").addEventListener("click", () => { trasCuentaClasif = true; cuenta(); });
+    $("#cl-tengo").addEventListener("click", () => { trasCuentaClasif = true; cuenta(); const b = $('.pestanas button[data-m="entrar"]'); if (b) b.click(); });
   }
 
   function formAlias(cambiar) {
@@ -1263,7 +1275,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         const r = await api("PUT", `/clasificacion/${ses.id}`, { token: ses.token, cuerpo: { alias, ...t } });
         ponerJ(CL_ENVIO, firma(t));
         ponerClasif(r.alias);
-        cambiar ? cuentaConSesion("Alias cambiado.") : tablaClasif();
+        if (cambiar) return cuentaConSesion("Alias cambiado.");
+        clPeriodo = "total"; tablaClasif();   // al entrar, la semana está a cero: así se ve ya tu puesto
       } catch (e) {
         libre(b);
         const motivo = e.datos && e.datos.error;
