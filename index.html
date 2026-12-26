@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=a28ae9aafc" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=a28ae9aafc">
+<link rel="icon" href="iconos/favicon-32.png?v=221306bd09" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=221306bd09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -264,13 +264,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=a28ae9aafc" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=221306bd09" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
+  <p class="aviso-copia" id="aviso-guardar" role="alert" hidden>No se puede guardar tu progreso en este dispositivo. Libera espacio o sal del modo privado del navegador.</p>
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=a28ae9aafc" alt="">
+    <img src="iconos/icono-192.png?v=221306bd09" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -292,7 +293,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=a28ae9aafc"></script>
+<script src="banco.js?v=221306bd09"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -336,13 +337,10 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const CLASIF = true;   // clasificación opcional (la activa scripts/web.py)
   const CLAVE = "banco-fisio-ope-v1";
   let est = { q: {}, sims: [], n: 0, reinicio: 0 };   // reinicio: cuándo se pulsó «Borrar mi progreso» (para los demás dispositivos)
-  try { est = Object.assign(est, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
   // preguntas unidas en el banco (B.alias = {id viejo: id que queda}): el progreso del viejo pasa al que queda
   // (si están los dos, se queda el más respondido)
   const unirAlias = e => { Object.entries(B.alias || {}).forEach(([viejo, queda]) => { const r = e.q[viejo]; if (!r) return;
     const s = e.q[queda]; if (!s || r[0] > s[0]) e.q[queda] = r; delete e.q[viejo]; }); return e; };
-  unirAlias(est);
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(est)); } catch (e) {} sinc.marcar(); };
   // Repaso espaciado por días (como Anki, simplificado). Cada pregunta vista guarda:
   // [vistas, aciertos, fallos seguidos, nº de respuesta de la última vez, día en que toca repasarla, intervalo en días, nº de respuesta a partir de la que vuelve un fallo]
   // Fallo: vuelve a las ~10 preguntas; al acertarla, mañana. Acierto: 3 días la primera vez y después 7, 30, 90, 180… días.
@@ -356,8 +354,68 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const DIA_EXAMEN = /^\d{4}-\d{2}-\d{2}$/.test(EXAMEN) ? Date.UTC(+EXAMEN.slice(0, 4), +EXAMEN.slice(5, 7) - 1, +EXAMEN.slice(8, 10)) / 86400000 : 0;
   // día en que toca repasar una pregunta acertada (r[4] es el día según la escalera; r[4] - r[5], el último repaso)
   const vence = r => { const ultimo = r[4] - r[5], falta = DIA_EXAMEN - ultimo; return falta > 0 ? ultimo + Math.min(r[5], Math.max(2, Math.round(falta / 5))) : r[4]; };
-  Object.values(est.q).forEach(r => { if (r.length < 7) { const f = r[2] > 0; r[3] = r[3] || 0; r[4] = HOY() + (f ? 0 : 3); r[5] = f ? 0 : 3; r[6] = 0; } }); // progreso de antes
+  // ---- leer y guardar sin perder nada (scripts/prueba_progreso.py lo comprueba) ----
+  // Lo guardado nunca se pisa a ciegas: antes de escribir se une con lo que haya (otra pestaña abierta, por ejemplo).
+  // COPIA es una segunda copia igual; DANADO, lo que no se pudo leer, por si hay que rescatarlo a mano.
+  const COPIA = CLAVE + "-copia", DANADO = CLAVE + "-danado";
+  // deja el progreso en su forma actual; null si no es un progreso
+  const normalizar = e => {
+    const esObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+    if (!esObj(e) || !esObj(e.q)) return null;
+    e = { sims: [], n: 0, reinicio: 0, ...e, q: { ...e.q } };
+    Object.entries(e.q).forEach(([id, r]) => {
+      if (!Array.isArray(r) || !Number.isFinite(r[0])) { delete e.q[id]; return; }
+      if (r.length < 7 || !r.every(Number.isFinite)) { const f = r[2] > 0; e.q[id] = [r[0], r[1] || 0, r[2] || 0, r[3] || 0, HOY() + (f ? 0 : 3), f ? 0 : 3, 0]; }   // progreso de antes, o con algún dato raro
+    });
+    return unirAlias(e);
+  };
+  const leerTexto = t => { try { return normalizar(JSON.parse(t)); } catch (e) { return null; } };
+  // une dos progresos: de cada pregunta gana el que más veces la ha visto; un «Borrar mi progreso» posterior manda
+  function mezclarEst(a, b) {
+    let e;
+    if ((b.reinicio || 0) > (a.reinicio || 0)) e = JSON.parse(JSON.stringify(b));        // el otro borró su progreso después
+    else if ((a.reinicio || 0) > (b.reinicio || 0)) e = JSON.parse(JSON.stringify(a));
+    else {
+      const q = { ...a.q };
+      Object.entries(b.q || {}).forEach(([id, r]) => { if (!q[id] || r[0] > q[id][0]) q[id] = r; });
+      const vistos = new Set(), sims = [];
+      [...(a.sims || []), ...(b.sims || [])].forEach(s => { const k = JSON.stringify(s); if (!vistos.has(k)) { vistos.add(k); sims.push(s); } });
+      sims.sort((x, y) => x.fecha < y.fecha ? -1 : x.fecha > y.fecha ? 1 : 0);
+      e = { q, sims, n: Math.max(a.n || 0, b.n || 0), reinicio: a.reinicio || 0 };
+    }
+    const c = [a.clasif, b.clasif].filter(Boolean).sort((x, y) => y.t - x.t)[0];   // dentro o fuera de la clasificación: lo último
+    if (c) e.clasif = c;
+    return e;
+  }
+  let crudo = null;   // lo último que esta pestaña ha leído o escrito
+  // trae lo que otra pestaña haya guardado; true si había algo nuevo
+  const traer = () => {
+    let t = null; try { t = localStorage.getItem(CLAVE); } catch (e) {}
+    if (t === crudo) return false;
+    crudo = t;
+    const otro = t && leerTexto(t);
+    if (t && !otro) try { localStorage.setItem(DANADO, t); } catch (e) {}
+    if (otro) est = mezclarEst(est, otro);
+    return !!otro;
+  };
+  const escribir = () => {
+    traer();
+    const t = JSON.stringify(est), poner = () => { localStorage.setItem(CLAVE, t); crudo = t; };
+    let bien = true;
+    try { poner(); } catch (e) {   // sin sitio: antes el progreso que su copia
+      try { localStorage.removeItem(DANADO); localStorage.removeItem(COPIA); poner(); } catch (e2) { bien = false; }
+    }
+    if (bien) try { localStorage.setItem(COPIA, t); } catch (e) {}
+    $("#aviso-guardar").hidden = bien;
+  };
+  const guardar = () => { escribir(); sinc.marcar(); };
+  traer();
+  try { const copia = leerTexto(localStorage.getItem(COPIA)); if (copia) est = mezclarEst(est, copia); } catch (e) {}
+  if (Object.keys(est.q).length || est.reinicio) escribir();
+  // otra pestaña ha guardado: esta se pone al día
+  addEventListener("storage", e => { if (e.key === CLAVE && traer() && $("#vista .inicio")) inicio(); });
   const anotar = (id, ok) => {
+    traer();   // lo de otra pestaña, antes de sumar
     const nueva = !est.q[id];
     const r = est.q[id] || (est.q[id] = [0, 0, 0, 0, 0, 0, 0]);
     est.n = (est.n || 0) + 1;
@@ -668,6 +726,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const b = ev.currentTarget;
       if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar."; return; }
       est = { q: {}, sims: [], n: 0, reinicio: Date.now(), ...(est.clasif ? { clasif: est.clasif } : {}) }; guardar(); progreso();
+      try { localStorage.removeItem(DANADO); } catch (e) {}
     });
   }
 
@@ -745,38 +804,34 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     pintarCuenta();
   }
   function ponerAvisoSesion(t) { avisoSesion = t; try { t ? localStorage.setItem(SES_AVISO, t) : localStorage.removeItem(SES_AVISO); } catch (e) {} }
-  function nuevaSesion(datos) { ses = { pendiente: false, ultima: Date.now(), ...datos }; errorSinc = ""; ponerAvisoSesion(""); guardarSes(); }
+  function nuevaSesion(datos) { unido = false; ses = { pendiente: false, ultima: Date.now(), ...datos }; errorSinc = ""; ponerAvisoSesion(""); guardarSes(); }
 
   // ---- mezclar el progreso de dos dispositivos sin perder nada ----
   const paquete = () => ({ app: "openoposiciones", v: 1, t: filtroT, est, favs, filtro });
   function mezclar(loc, otro) {
-    const a = loc.est, b = otro.est;
-    let e;
-    if ((b.reinicio || 0) > (a.reinicio || 0)) e = JSON.parse(JSON.stringify(b));        // el otro borró su progreso después
-    else if ((a.reinicio || 0) > (b.reinicio || 0)) e = JSON.parse(JSON.stringify(a));
-    else {
-      const q = { ...a.q };
-      Object.entries(b.q || {}).forEach(([id, r]) => { if (!q[id] || r[0] > q[id][0]) q[id] = r; });   // gana el que más veces la ha visto
-      const vistos = new Set(), sims = [];
-      [...(a.sims || []), ...(b.sims || [])].forEach(s => { const k = JSON.stringify(s); if (!vistos.has(k)) { vistos.add(k); sims.push(s); } });
-      sims.sort((x, y) => x.fecha < y.fecha ? -1 : x.fecha > y.fecha ? 1 : 0);
-      e = { q, sims, n: Math.max(a.n || 0, b.n || 0), reinicio: a.reinicio || 0 };
-    }
-    const c = [a.clasif, b.clasif].filter(Boolean).sort((x, y) => y.t - x.t)[0];   // dentro o fuera de la clasificación: lo último
-    if (c) e.clasif = c;
+    const e = mezclarEst(loc.est, otro.est);
     const f = [...loc.favs]; (otro.favs || []).forEach(x => { if (!f.some(y => mismo(x, y))) f.push(x); });
     const t = Math.max(loc.t || 0, otro.t || 0);
     return { app: "openoposiciones", v: 1, t, est: e, favs: f, filtro: (otro.t || 0) > (loc.t || 0) ? { ...SIN_FILTRO, ...otro.filtro } : loc.filtro };
   }
+  // Hasta que lo del servidor no se ha unido con lo de aquí (al menos una vez desde que se abrió la página) no se sube
+  // nada: si aquí se hubiera perdido el progreso, subirlo pisaría la copia buena de la cuenta.
+  let unido = false;
+  const huella = (e, f) => JSON.stringify([Object.entries(e.q || {}).sort((x, y) => x[0] < y[0] ? -1 : 1), e.sims || [], e.n || 0, e.reinicio || 0, e.clasif || null, f || []]);
   // une lo que llega del servidor con lo de aquí; devuelve true si aquí había algo que el servidor no tiene
   async function unirCon(datos) {
     const remoto = await desempaquetar(await cripto.descifrar(await cripto.llaveDatos(deB64(ses.k)), datos));
-    if (remoto.app !== "openoposiciones") throw Object.assign(new Error("datos"), { tipo: "servidor" });
-    const m = mezclar(paquete(), remoto);
-    est = unirAlias(m.est); favs = m.favs; filtro = m.filtro; filtroT = m.t;
-    try { localStorage.setItem(CLAVE, JSON.stringify(est)); localStorage.setItem(CLAVE + "-fav", JSON.stringify(favs)); localStorage.setItem(CLAVE + "-f", JSON.stringify(filtro)); localStorage.setItem(CLAVE + "-ft", filtroT); } catch (e) {}
-    if ($("#vista .inicio")) inicio();   // que el inicio enseñe lo que llega de otros dispositivos
-    return JSON.stringify([m.est, m.favs]) !== JSON.stringify([remoto.est, remoto.favs]);
+    const suyo = remoto && remoto.app === "openoposiciones" && normalizar(remoto.est);
+    if (!suyo) throw Object.assign(new Error("datos"), { tipo: "servidor" });   // no se entiende: ni se usa ni se pisa
+    traer();
+    const antes = huella(est, favs), m = mezclar(paquete(), { ...remoto, est: suyo });
+    est = m.est; favs = m.favs; filtro = m.filtro; filtroT = m.t;
+    escribir();
+    try { localStorage.setItem(CLAVE + "-fav", JSON.stringify(favs)); localStorage.setItem(CLAVE + "-f", JSON.stringify(filtro)); localStorage.setItem(CLAVE + "-ft", filtroT); } catch (e) {}
+    unido = true;
+    const ahora = huella(est, favs);
+    if (ahora !== antes && $("#vista .inicio")) inicio();   // que el inicio enseñe lo que llega de otros dispositivos
+    return ahora !== huella(remoto.est, remoto.favs);
   }
   const cifrarPaquete = async () => cripto.cifrar(await cripto.llaveDatos(deB64(ses.k)), await empaquetar(paquete()));
 
@@ -803,6 +858,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       clearTimeout(temporizador);
       estadoSinc = "guardando"; refrescarEstado();
       try {
+        if (!unido) { const c = await api("GET", `/cuenta/${ses.id}`, { token: ses.token }); await unirCon(c.datos); ses.ver = c.ver; }
         for (let intento = 0; intento < 3 && ses; intento++) {
           const visto = cambios;
           try {
@@ -826,7 +882,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       estadoSinc = "guardando"; refrescarEstado();
       try {
         const c = await api("GET", `/cuenta/${ses.id}`, { token: ses.token });
-        if (c.ver !== ses.ver) { if (await unirCon(c.datos)) ses.pendiente = true; ses.ver = c.ver; }
+        if (!unido || c.ver !== ses.ver) { if (await unirCon(c.datos)) ses.pendiente = true; ses.ver = c.ver; }
         ses.ultima = Date.now(); errorSinc = "";
       } catch (e) { tratarError(e); }
       estadoSinc = ""; if (ses) guardarSes(); refrescarEstado();
@@ -993,6 +1049,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
             await api("POST", "/cuenta", { cuerpo: { id, sal: b64(sal), ver_clave: pc.ver, ver_rec: pr.ver, env_clave: await cripto.cifrar(pc.llave, K), env_rec: await cripto.cifrar(pr.llave, K), datos } });
           });
           nuevaSesion({ usuario, id, sal: b64(sal), token: pc.token, k: b64(K), ver: 1 });
+          unido = true;   // la cuenta acaba de crearse con lo de aquí
           localStorage.setItem(CLAVE + "-usuario", usuario);
           return mostrarCodigo(codigo, "nueva");
         }
