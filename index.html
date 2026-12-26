@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=80aa7d0fdc" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=80aa7d0fdc">
+<link rel="icon" href="iconos/favicon-32.png?v=e683880ca4" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=e683880ca4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -265,14 +265,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=80aa7d0fdc" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=e683880ca4" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <p class="aviso-copia" id="aviso-guardar" role="alert" hidden>No se puede guardar tu progreso en este dispositivo. Libera espacio o sal del modo privado del navegador.</p>
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=80aa7d0fdc" alt="">
+    <img src="iconos/icono-192.png?v=e683880ca4" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -471,8 +471,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       if (f.nuevas && est.q[q.id]) return false;
       if (f.fallos && !fallada(q.id)) return false;
       const exs = q.f.map(([i]) => EX[i]);
-      if (f.org && !exs.some(e => e.org === f.org)) return false;
-      if (!exs.some(e => !e.anio || (e.anio >= f.desde && e.anio <= f.hasta))) return false;
+      // convocatoria y años, en el mismo examen: no vale Madrid en un año y otra comunidad en los años elegidos
+      if (!exs.some(e => (!f.org || e.org === f.org) && (!e.anio || (e.anio >= f.desde && e.anio <= f.hasta)))) return false;
       if (t && !norm(q.en + " " + q.op.join(" ") + " " + q.caso).includes(t)) return false;
       return true;
     });
