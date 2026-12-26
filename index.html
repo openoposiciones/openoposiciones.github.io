@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=83e67aabf5" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=83e67aabf5">
+<link rel="icon" href="iconos/favicon-32.png?v=d22d1c2f75" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=d22d1c2f75">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -274,7 +274,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=83e67aabf5" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=d22d1c2f75" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
@@ -544,7 +544,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     $("#ir-azar").addEventListener("click", () => estudiar(true));
     $("#filtrar").addEventListener("click", filtrarVista);
     $("#ir-prog").addEventListener("click", progreso);
-    if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", clasificacion);
+    if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", () => { contar("clasificacion-pulsado"); clasificacion(); });
   }
   // inicio con clasificación: «Clasificación», con tu puesto de la semana si participas, y «Mi progreso»
   const I_PROG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>`;
@@ -1173,6 +1173,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           });
           nuevaSesion({ usuario, id, sal: b64(sal), token: pc.token, k: b64(K), ver: 1 });
           if (desdeBanner) { desdeBanner = false; contar("banner-cuenta-creada"); }
+          if (trasCuentaClasif) contar("clasificacion-cuenta-creada");
           unido = true;   // la cuenta acaba de crearse con lo de aquí
           localStorage.setItem(CLAVE + "-usuario", usuario);
           return mostrarCodigo(codigo, "nueva");
@@ -1462,6 +1463,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         ponerJ(CL_ENVIO, firma(t));
         ponerClasif(r.alias);
         if (cambiar) return cuentaConSesion("Alias cambiado.");
+        contar("clasificacion-participa");
         clPeriodo = "total"; tablaClasif();   // al entrar, la semana está a cero: así se ve ya tu puesto
       } catch (e) {
         libre(b);
