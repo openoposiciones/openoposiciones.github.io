@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=703905ffe4" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=703905ffe4">
+<link rel="icon" href="iconos/favicon-32.png?v=a28ae9aafc" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=a28ae9aafc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -264,13 +264,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=703905ffe4" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=a28ae9aafc" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=703905ffe4" alt="">
+    <img src="iconos/icono-192.png?v=a28ae9aafc" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -292,7 +292,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=703905ffe4"></script>
+<script src="banco.js?v=a28ae9aafc"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -557,7 +557,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // ---------- estudiar: preguntas sin fin ----------
   // Orden: 1) fallos que ya pueden volver (a las ~10 preguntas); 2) repasos de hoy (los más atrasados primero);
   // 3) nuevas, de más a menos relevantes; 4) sin nada pendiente, las que peor llevas.
-  // alAzar: las nuevas y los repasos salen al azar, sin el orden de relevancia.
+  // alAzar: cualquier pregunta del banco, con la misma probabilidad, sin dar prioridad a fallos ni repasos; solo evita las 8 últimas.
   // f: filtro de la sesión (desde «Por temas»); sin él, todo el banco.
   function estudiar(alAzar = false, f = SIN_FILTRO) {
     const pool = barajar(filtrar(f)).sort((a, b) => b.rel - a.rel);
@@ -569,14 +569,15 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const hoy = HOY(), n = est.n || 0;
       const R = q => est.q[q.id];
       const libre = q => !recientes.includes(q.id);
-      const nuevaSig = () => { const c = pool.filter(q => !R(q) && libre(q)); return !c.length ? null : alAzar ? azar(c) : c[0]; };
+      if (alAzar) { const c = pool.filter(libre); return azar(c.length ? c : pool); }
+      const nuevaSig = () => pool.find(q => !R(q) && libre(q)) || null;
       if (f.nuevas) return nuevaSig();
       const fallos = pool.filter(q => R(q) && R(q)[2] > 0);
       const listos = fallos.filter(q => libre(q) && n >= (R(q)[6] || 0));
       if (listos.length) return listos.sort((a, b) => R(a)[6] - R(b)[6])[0];
       if (f.fallos) { const l = fallos.filter(libre); return fallos.length ? azar(l.length ? l : fallos) : null; }
       const repasos = pool.filter(q => libre(q) && R(q) && R(q)[2] === 0 && vence(R(q)) <= hoy);
-      if (repasos.length) return alAzar ? azar(repasos) : repasos.sort((a, b) => vence(R(a)) - vence(R(b)) || b.rel - a.rel)[0];
+      if (repasos.length) return repasos.sort((a, b) => vence(R(a)) - vence(R(b)) || b.rel - a.rel)[0];
       const nueva = nuevaSig();
       if (nueva) return nueva;
       const resto = pool.filter(libre);
