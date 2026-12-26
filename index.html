@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=c2efd2dbcf" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=c2efd2dbcf">
+<link rel="icon" href="iconos/favicon-32.png?v=80aa7d0fdc" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=80aa7d0fdc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -142,6 +142,7 @@ article.preg { display: grid; gap: 16px; }
 details.caso { background: var(--relleno); border-radius: var(--radio); padding: 12px 14px; font-size: 16px; }
 details.caso summary { cursor: pointer; font-weight: 500; color: var(--tinta); }
 .enun { font-weight: 500; font-size: 18px; line-height: 1.42; margin-bottom: 4px; }
+.enun, .caso, ol.ops, .explica { overflow-wrap: anywhere; }   /* una palabra larguísima no ensancha la página */
 ol.ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 ol.ops button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 6px; font: 17px/1.35 var(--f-texto); color: var(--tinta); background: var(--relleno); border: 2px solid transparent; border-radius: var(--radio); padding: 13px 14px; cursor: pointer; }
 ol.ops button .l { font-weight: 500; color: var(--tinta-2); }
@@ -264,14 +265,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=c2efd2dbcf" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=80aa7d0fdc" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <p class="aviso-copia" id="aviso-guardar" role="alert" hidden>No se puede guardar tu progreso en este dispositivo. Libera espacio o sal del modo privado del navegador.</p>
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=c2efd2dbcf" alt="">
+    <img src="iconos/icono-192.png?v=80aa7d0fdc" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -293,7 +294,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   </footer>
 </div>
 
-<script src="banco.js?v=f139009121"></script>
+<script src="banco.js?v=443b75414a"></script>
 <script src="explicaciones.js?v=4ba90a532f"></script>
 <script src="temas.js?v=c0f16d3a55"></script>
 <script>
@@ -775,7 +776,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     llaveDatos: raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]),
   };
   // paquete → 1 byte de formato (1 = gzip, 0 = sin comprimir) + JSON
-  const flujo = (u8, t) => new Response(new Blob([u8]).stream().pipeThrough(t)).arrayBuffer().then(b => new Uint8Array(b));
+  // (sin Blob: Safari corta su lectura si se sale de la página en ese momento)
+  const flujo = (u8, t) => { const w = t.writable.getWriter(); w.write(u8).catch(() => {}); w.close().catch(() => {}); return new Response(t.readable).arrayBuffer().then(b => new Uint8Array(b)); };
   async function empaquetar(p) {
     const json = TXT.encode(JSON.stringify(p));
     const gz = typeof CompressionStream === "function";
