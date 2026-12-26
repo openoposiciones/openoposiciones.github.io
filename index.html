@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=01c0f4c48e" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=01c0f4c48e">
+<link rel="icon" href="iconos/favicon-32.png?v=83e67aabf5" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=83e67aabf5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -258,8 +258,9 @@ img { max-width: 100%; }
 footer a { color: var(--acento); text-decoration: none; }
 footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 /* instalar: en el inicio, hasta que se instala */
-.instalar { margin-bottom: 12px; }
-.instalar .boton { display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; align-items: center; width: 100%; border: 0; border-radius: 14px; padding: 11px 14px; text-align: left; text-decoration: none; font: 400 13px/1.35 var(--f-texto); color: var(--tinta-2); background: var(--acento-suave); cursor: pointer; }
+.instalar { position: relative; margin-bottom: 12px; }
+.instalar #i-cerrar { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; padding: 0; display: grid; place-items: center; background: none; color: var(--tinta-2); cursor: pointer; }
+.instalar .boton { display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; align-items: center; width: 100%; border: 0; border-radius: 14px; padding: 11px 44px 11px 14px; text-align: left; text-decoration: none; font: 400 13px/1.35 var(--f-texto); color: var(--tinta-2); background: var(--acento-suave); cursor: pointer; }
 .instalar .boton svg { grid-row: span 2; color: var(--acento); }
 .instalar .boton b { font-size: 16px; color: var(--tinta); }
 .instalar ol { margin: 12px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
@@ -273,7 +274,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=01c0f4c48e" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=83e67aabf5" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
@@ -286,6 +287,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   <section class="instalar" id="instalar" hidden aria-label="Instalar la aplicación">
     <button type="button" class="boton" id="i-boton"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><b>Instala la aplicación</b><span>Funciona sin conexión</span></button>
     <a class="boton" id="i-abrir" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><b>Instala la aplicación</b><span>Se abre en Chrome</span></a>
+    <button type="button" id="i-cerrar" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="i-pasos" hidden>
       <ol><li>En la barra del navegador, pulsa Compartir <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg> (si no lo ves, pulsa antes ···).</li><li>Elige «Añadir a pantalla de inicio».</li></ol>
       <p id="i-sin-cuenta">Tu progreso de Safari no pasa a la aplicación: <a href="#cuenta">crea antes una cuenta</a>.</p>
@@ -1569,7 +1571,17 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   }
   let aviso = null;
   const contar = nombre => { (window.CONTAR = window.CONTAR || []).push(nombre); };   // solo totales: los envía el contador
-  const actualizar = () => { caja.hidden = instalada || !document.querySelector("#vista .inicio") || !(app ? android : ios || aviso);
+  // Al cerrarla vuelve a los 30 días; la segunda vez, ya no. En iPhone hace falta: Safari no deja saber si ya está instalada.
+  const CERRADA = "banco-fisio-ope-v1-instalar", CERRADA_DIAS = 30;
+  let cerrada = { veces: 0, dia: 0 };
+  try { const c = JSON.parse(localStorage.getItem(CERRADA) || "null"); if (c) cerrada = { veces: Number(c.veces) || 0, dia: Number(c.dia) || 0 }; } catch (e) {}
+  const oculta = () => cerrada.veces >= 2 || (cerrada.veces === 1 && Math.abs(Date.now() - cerrada.dia) < CERRADA_DIAS * 86400000);
+  $("i-cerrar").addEventListener("click", () => {
+    cerrada = { veces: cerrada.veces + 1, dia: Date.now() };
+    try { localStorage.setItem(CERRADA, JSON.stringify(cerrada)); } catch (e) {}
+    contar("instalar-cerrado"); actualizar();
+  });
+  const actualizar = () => { caja.hidden = instalada || oculta() || !document.querySelector("#vista .inicio") || !(app ? android : ios || aviso);
     $("i-sin-cuenta").hidden = !true || !!localStorage.getItem("banco-fisio-ope-v1-sinc"); };
   new MutationObserver(actualizar).observe($("vista"), { childList: true });
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; actualizar(); });
