@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=5f665de355" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=5f665de355">
+<link rel="icon" href="iconos/favicon-32.png?v=c2efd2dbcf" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=c2efd2dbcf">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -264,14 +264,14 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=5f665de355" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=c2efd2dbcf" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
   <p class="aviso-copia" id="aviso-guardar" role="alert" hidden>No se puede guardar tu progreso en este dispositivo. Libera espacio o sal del modo privado del navegador.</p>
   <main id="vista"></main>
   <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=5f665de355" alt="">
+    <img src="iconos/icono-192.png?v=c2efd2dbcf" alt="">
     <b>Instálala en tu móvil</b>
     <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
     <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
@@ -412,7 +412,12 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   traer();
   try { const copia = leerTexto(localStorage.getItem(COPIA)); if (copia) est = mezclarEst(est, copia); } catch (e) {}
   if (Object.keys(est.q).length || est.reinicio) escribir();
-  // otra pestaña ha guardado: esta se pone al día
+  // otra pestaña ha guardado: esta se pone al día; si ha entrado en una cuenta o ha salido, se vuelve a cargar
+  addEventListener("storage", e => {
+    if (e.key !== SES) return;
+    let n = null; try { n = JSON.parse(e.newValue || "null"); } catch (x) {}
+    if ((n && n.id) !== (ses && ses.id)) location.reload();
+  });
   addEventListener("storage", e => { if (e.key === CLAVE && traer() && $("#vista .inicio")) inicio(); });
   const anotar = (id, ok) => {
     traer();   // lo de otra pestaña, antes de sumar
@@ -720,12 +725,21 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       ${filasTemas(porTema)}
       </tbody></table></div></details>
       ${avisoProgreso()}
-      <div class="acciones"><button class="sec" id="borrar" type="button">Borrar mi progreso</button><span class="nota" id="borrar-nota"></span></div>
+      ${avisoBorrado()}
+      <div class="acciones"${!vistas && avisoBorrado() ? ' style="display:none"' : ""}><button class="sec" id="borrar" type="button">Borrar mi progreso</button><span class="nota" id="borrar-nota"></span></div>
     </section>`, "Mi progreso");
+    if ($("#recuperar")) $("#recuperar").addEventListener("click", async ev => {
+      const b = ev.currentTarget; ocupado(b, "Recuperando…");
+      try { await recuperarBorrado(); }
+      catch (e) { if (b.isConnected) { libre(b); $("#recuperar-nota").textContent = ERR[e.tipo] || "No se ha podido recuperar ahora. Inténtalo de nuevo en un momento."; } return; }
+      if (b.isConnected) { progreso(); $("#vista .panel").insertAdjacentHTML("afterbegin", '<p class="exito" role="status">Progreso recuperado.</p>'); }
+    });
     $("#borrar").addEventListener("click", ev => {
       const b = ev.currentTarget;
-      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar."; return; }
-      est = { q: {}, sims: [], n: 0, reinicio: Date.now(), ...(est.clasif ? { clasif: est.clasif } : {}) }; guardar(); progreso();
+      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, borrar todo"; $("#borrar-nota").textContent = "Pulsa otra vez para confirmar. " + (ses ? "Podrás recuperarlo durante 7 días." : "No se puede deshacer."); return; }
+      traer();
+      if (ses && !apartarBorrado()) { $("#borrar-nota").textContent = "No se ha podido borrar: falta espacio en el dispositivo."; return; }
+      est = { q: {}, sims: [], n: 0, reinicio: Date.now(), ...(est.clasif ? { clasif: est.clasif } : {}) }; guardar(); progreso(); subir();
       try { localStorage.removeItem(DANADO); } catch (e) {}
     });
   }
@@ -819,11 +833,27 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   let unido = false;
   const huella = (e, f) => JSON.stringify([Object.entries(e.q || {}).sort((x, y) => x[0] < y[0] ? -1 : 1), e.sims || [], e.n || 0, e.reinicio || 0, e.clasif || null, f || []]);
   // une lo que llega del servidor con lo de aquí; devuelve true si aquí había algo que el servidor no tiene
-  async function unirCon(datos) {
-    const remoto = await desempaquetar(await cripto.descifrar(await cripto.llaveDatos(deB64(ses.k)), datos));
+  async function abrirDatos(K, datos) {
+    const remoto = await desempaquetar(await cripto.descifrar(await cripto.llaveDatos(K), datos));
     const suyo = remoto && remoto.app === "openoposiciones" && normalizar(remoto.est);
     if (!suyo) throw Object.assign(new Error("datos"), { tipo: "servidor" });   // no se entiende: ni se usa ni se pisa
+    return { remoto, suyo };
+  }
+  // Al entrar en una cuenta, un «Borrar mi progreso» anterior (de este dispositivo sin cuenta, o de la cuenta) no puede
+  // llevarse lo del otro lado: se suma todo. Se escribe antes de abrir la sesión, para que valga también en otra pestaña.
+  async function prepararEntrada(K, datos) {
+    const { suyo } = await abrirDatos(K, datos);
+    traer(); est = { ...est, reinicio: suyo.reinicio || 0 }; escribir();
+  }
+  async function unirCon(datos) {
+    const { remoto, suyo } = await abrirDatos(deB64(ses.k), datos);
     traer();
+    // se borró aquí sin haber traído aún lo del servidor: también se aparta, para poder recuperarlo todo
+    const ult = misBorrados().pop();
+    if (ult && (suyo.reinicio || 0) < (est.reinicio || 0)) {
+      const todo = mezclarEst({ ...ult.est, reinicio: 0 }, { ...suyo, reinicio: 0 });
+      ponerBorrados(leerBorrados().map(b => b.id === ses.id && b.momento === ult.momento ? { ...b, est: todo } : b));
+    }
     const antes = huella(est, favs), m = mezclar(paquete(), { ...remoto, est: suyo });
     est = m.est; favs = m.favs; filtro = m.filtro; filtroT = m.t;
     escribir();
@@ -833,6 +863,62 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     if (ahora !== antes && $("#vista .inicio")) inicio();   // que el inicio enseñe lo que llega de otros dispositivos
     return ahora !== huella(remoto.est, remoto.favs);
   }
+  // ---- «Recuperar lo borrado»: con cuenta, lo que se borra con «Borrar mi progreso» se puede recuperar durante 7 días ----
+  // Se aparta aquí hasta que llega al servidor (cifrado, como todo); desde entonces se puede recuperar en cualquier dispositivo.
+  const BORRADO = CLAVE + "-borrado", BORRADO_DIAS = 7;
+  const diaUTC = () => Math.floor(Date.now() / 86400000);
+  const leerBorrados = () => { try { const l = JSON.parse(localStorage.getItem(BORRADO) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const misBorrados = () => ses ? leerBorrados().filter(b => b.id === ses.id && b.momento > Date.now() - (BORRADO_DIAS + 1) * 86400000) : [];
+  function ponerBorrados(l) {   // false si no cabe
+    const poner = () => l.length ? localStorage.setItem(BORRADO, JSON.stringify(l)) : localStorage.removeItem(BORRADO);
+    try { poner(); return true; } catch (e) { try { localStorage.removeItem(COPIA); poner(); return true; } catch (e2) { return false; } }
+  }
+  function apartarBorrado() {
+    if (unido && !Object.keys(est.q).length) return true;   // nada que apartar
+    if (!ponerBorrados([...leerBorrados(), { id: ses.id, momento: Date.now(), est }])) return false;
+    if (Object.keys(est.q).length) ses.borrado = diaUTC() + BORRADO_DIAS;
+    return true;
+  }
+  const quitarBorrados = momentos => ponerBorrados(leerBorrados().filter(b => b.id !== ses.id || !momentos.includes(b.momento)));
+  function avisoBorrado() {
+    if (!ses || !(ses.borrado >= diaUTC())) return "";
+    const dia = new Date(ses.borrado * 86400000).toLocaleDateString("es", { day: "numeric", month: "long", timeZone: "UTC" });
+    return `<p class="nota" id="recuperar-nota">Puedes recuperar el progreso que borraste hasta el ${dia}.</p>
+      <div class="acciones"><button type="button" class="prim" id="recuperar">Recuperar lo borrado</button></div>`;
+  }
+  // une lo de antes de borrar con lo respondido después: de una pregunta que está en los dos se suman las veces y manda lo último
+  function encadenar(viejo, nuevo) {
+    const q = { ...viejo.q }, n0 = viejo.n || 0;
+    Object.entries(nuevo.q).forEach(([id, r]) => {
+      const v = viejo.q[id] || [0, 0];
+      q[id] = [v[0] + r[0], v[1] + r[1], r[2], r[3] + n0, r[4], r[5], r[6] ? r[6] + n0 : 0];
+    });
+    return { ...nuevo, q, n: n0 + (nuevo.n || 0), sims: [...(viejo.sims || []), ...(nuevo.sims || [])] };
+  }
+  const recuperarBorrado = () => enCola(async () => {
+    const lista = misBorrados();
+    let fallo = null;
+    try {
+      const r = await api("GET", `/borrado/${ses.id}`, { token: ses.token });
+      for (const c of r.copias) {
+        if (lista.some(b => b.momento === c.momento)) continue;
+        lista.push({ momento: c.momento, est: (await desempaquetar(await cripto.descifrar(await cripto.llaveDatos(deB64(ses.k)), c.datos))).est });
+      }
+    } catch (e) { fallo = e; }   // sin conexión se recupera lo que esté aquí
+    const buenas = lista.map(b => ({ ...b, est: normalizar(b.est) })).filter(b => b.est && Object.keys(b.est.q).length).sort((a, b) => a.momento - b.momento);
+    if (!buenas.length) throw fallo || new Error("vacío");
+    traer();
+    const antes = totales();
+    est = encadenar(buenas.map(b => b.est).reduce(encadenar), est);   // conserva «reinicio»: los demás dispositivos lo unen sin perder lo suyo
+    const ahora = totales(), momentos = buenas.map(b => b.momento);
+    if (dentro()) {   // en la clasificación, lo recuperado no cuenta como estudiado esta semana
+      const r = leerJ(CL_RECUP), base = r && r.id === ses.id ? r : { resp: 0, ac: 0 };
+      ponerJ(CL_RECUP, { id: ses.id, resp: base.resp + ahora.resp - antes.resp, ac: base.ac + ahora.ac - antes.ac });
+    }
+    ses.recuperados = [...(ses.recuperados || []), ...momentos]; ses.borrado = 0;
+    guardar(); quitarBorrados(momentos);
+  }).then(() => { subir(); });
+  const cifrarEst = async e => cripto.cifrar(await cripto.llaveDatos(deB64(ses.k)), await empaquetar({ app: "openoposiciones", v: 1, est: e }));
   const cifrarPaquete = async () => cripto.cifrar(await cripto.llaveDatos(deB64(ses.k)), await empaquetar(paquete()));
 
   // ---- guardar y traer, solos ----
@@ -862,7 +948,15 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         for (let intento = 0; intento < 3 && ses; intento++) {
           const visto = cambios;
           try {
-            const r = await api("PUT", `/datos/${ses.id}`, { token: ses.token, cuerpo: { datos: await cifrarPaquete(), ver: ses.ver }, rapido });
+            const bs = misBorrados(), recs = ses.recuperados || [], cuerpo = { ver: ses.ver };
+            const borrado = await Promise.all(bs.filter(b => Object.keys(b.est.q).length).map(async b => ({ momento: b.momento, datos: await cifrarEst(b.est) })));
+            if (borrado.length) cuerpo.borrado = borrado.slice(-10);
+            if (recs.length) cuerpo.recuperado = recs.slice(-40);
+            cuerpo.datos = await cifrarPaquete();
+            const r = await api("PUT", `/datos/${ses.id}`, { token: ses.token, cuerpo, rapido });
+            if (bs.length && r.borrado !== undefined) quitarBorrados(bs.map(b => b.momento));
+            ses.recuperados = (ses.recuperados || []).filter(m => !recs.includes(m));
+            if (r.borrado !== undefined && !ses.recuperados.length && !misBorrados().length) ses.borrado = r.borrado;
             ses.ver = r.ver; ses.pendiente = cambios !== visto; ses.ultima = Date.now(); errorSinc = "";
             break;
           } catch (e) {
@@ -883,6 +977,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       try {
         const c = await api("GET", `/cuenta/${ses.id}`, { token: ses.token });
         if (!unido || c.ver !== ses.ver) { if (await unirCon(c.datos)) ses.pendiente = true; ses.ver = c.ver; }
+        if (c.borrado !== undefined && !(ses.recuperados || []).length && !misBorrados().length) ses.borrado = c.borrado;
         ses.ultima = Date.now(); errorSinc = "";
       } catch (e) { tratarError(e); }
       estadoSinc = ""; if (ses) guardarSes(); refrescarEstado();
@@ -1060,7 +1155,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           const pc = await cripto.deClave(clave, salB);
           const c = await api("GET", `/cuenta/${id}`, { token: pc.token });
           const K = await cripto.descifrar(pc.llave, c.env_clave);
-          nuevaSesion({ usuario, id, sal, token: pc.token, k: b64(K), ver: c.ver });
+          await prepararEntrada(K, c.datos);
+          nuevaSesion({ usuario, id, sal, token: pc.token, k: b64(K), ver: c.ver, borrado: c.borrado || 0 });
           localStorage.setItem(CLAVE + "-usuario", usuario);
           const antes = Object.keys(est.q).length;
           if (await unirCon(c.datos)) { ses.pendiente = true; guardarSes(); subir(); }
@@ -1075,7 +1171,8 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         const codigo = nuevoCodigo();
         const [pc, pr2] = await Promise.all([cripto.deClave(clave, salB), cripto.deCodigo(normCodigo(codigo), salB)]);
         await api("PUT", `/claves/${id}`, { token: pr.token, cuerpo: { ver_clave: pc.ver, env_clave: await cripto.cifrar(pc.llave, K), ver_rec: pr2.ver, env_rec: await cripto.cifrar(pr2.llave, K) } });
-        nuevaSesion({ usuario, id, sal, token: pc.token, k: b64(K), ver: c.ver });
+        await prepararEntrada(K, c.datos);
+        nuevaSesion({ usuario, id, sal, token: pc.token, k: b64(K), ver: c.ver, borrado: c.borrado || 0 });
         localStorage.setItem(CLAVE + "-usuario", usuario);
         if (await unirCon(c.datos)) { ses.pendiente = true; guardarSes(); subir(); }
         return mostrarCodigo(codigo, "recuperada");
@@ -1181,7 +1278,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       const b = ev.currentTarget;
       if (!confirmar(b, "#s-borrar-nota", "Sí, borrar mi cuenta para siempre", "Se borra del servidor y no se puede deshacer. Tu progreso se queda solo en este dispositivo.")) return;
       ocupado(b, "Borrando…");
-      try { await enCola(() => api("DELETE", `/cuenta/${ses.id}`, { token: ses.token })); ses = null; errorSinc = ""; guardarSes(); delete est.clasif; guardar(); cuenta(); }
+      try { await enCola(() => api("DELETE", `/cuenta/${ses.id}`, { token: ses.token })); quitarBorrados(misBorrados().map(x => x.momento)); ses = null; errorSinc = ""; guardarSes(); delete est.clasif; guardar(); cuenta(); }
       catch (x) { libre(b); $("#s-borrar-nota").textContent = ERR[x.tipo] || "Algo ha fallado. Inténtalo de nuevo en un momento."; }
     });
   }
@@ -1189,7 +1286,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // ---------- clasificación (opcional, solo con cuenta) ----------
   // Se entra una vez y desde entonces los totales se envían solos. Es lo único que ven otras personas: un alias y totales.
   // El servidor manda: si la fila ya no está (se salió en otro dispositivo), aquí se deja de enviar.
-  const CL_ENVIO = CLAVE + "-clasif-envio", CL_VISTA = CLAVE + "-clasif", CL_PUESTO = CLAVE + "-clasif-puesto", CL_REF = CLAVE + "-clasif-ref";
+  const CL_ENVIO = CLAVE + "-clasif-envio", CL_VISTA = CLAVE + "-clasif", CL_PUESTO = CLAVE + "-clasif-puesto", CL_REF = CLAVE + "-clasif-ref", CL_RECUP = CLAVE + "-clasif-recup";
   const CL_DIAS_SIN_FLECHA = 2;   // lunes y martes la semanal no compara: todos empiezan en 0 y el puesto cambia con cada pregunta
   const CL_EMPATE = 0.5;          // por debajo de esta diferencia (en puntos, respondidas o aciertos) se dice que vais a la par
   // en qué unidad se cuenta lo que te separa de la persona de al lado; en «% aciertos» no se dice nada
@@ -1224,7 +1321,9 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       if (f === leerJ(CL_ENVIO) || (!ya && Date.now() - ultimoEnvio < 120000)) return;
       ultimoEnvio = Date.now();
       try {
-        const r = await api("PUT", `/clasificacion/${ses.id}`, { token: ses.token, cuerpo: t, rapido });
+        const rec = leerJ(CL_RECUP), cuerpo = rec && rec.id === ses.id ? { ...t, recuperadas: { resp: rec.resp, ac: rec.ac } } : t;
+        const r = await api("PUT", `/clasificacion/${ses.id}`, { token: ses.token, cuerpo, rapido });
+        if (cuerpo !== t) try { localStorage.removeItem(CL_RECUP); } catch (e) {}
         if (r.dentro) ponerJ(CL_ENVIO, f);
         ponerClasif(r.dentro ? r.alias : "");
       } catch (e) {}   // se vuelve a intentar solo
