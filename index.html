@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=e683880ca4" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=e683880ca4">
+<link rel="icon" href="iconos/favicon-32.png?v=01c0f4c48e" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=01c0f4c48e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -63,7 +63,7 @@ body { font: 17px/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; padd
 .envoltura { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papel); }
 
-header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); padding-block: 12px; display: flex; align-items: center; gap: 10px; }
+header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); box-shadow: 0 0 0 100vmax var(--papel); clip-path: inset(0 -100vmax); /* de lado a lado: tapa la banda de crear cuenta al bajar */ padding-block: 12px; display: flex; align-items: center; gap: 10px; }
 h1 { font: 600 clamp(18px, 5.2vw, 22px)/1.25 var(--f-titulo); letter-spacing: -.02em; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.01em; margin: 0; }
 b, strong { font-weight: 500; }
@@ -179,7 +179,7 @@ table.temas td.n { font-variant-numeric: tabular-nums; text-align: right; white-
 
 /* cabecera (siempre a la vista): en el inicio, logo y título; en las demás pantallas, ‹ y título; a la derecha, modo oscuro y cuenta */
 .cab-salir:empty { display: none; }
-.cab-salir button { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px -4px -12px; border: 0; border-radius: 999px; padding: 0; background: none; color: var(--acento); cursor: pointer; }
+.cab-salir button, .cab-salir a { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px -4px -12px; border: 0; border-radius: 999px; padding: 0; background: none; color: var(--acento); cursor: pointer; }
 .cab-botones { margin-left: auto; flex: none; display: flex; gap: 10px; align-items: center; }
 .boton-tema { flex: none; width: 34px; height: 34px; border-radius: 999px; border: 0; padding: 0; display: grid; place-items: center; background: none; color: var(--tinta-2); cursor: pointer; }
 .boton-tema:hover { background: var(--relleno); }
@@ -189,6 +189,15 @@ table.temas td.n { font-variant-numeric: tabular-nums; text-align: right; white-
 .boton-cuenta.con-sesion { padding: 9px; background: var(--acento-suave); color: var(--acento); }
 .boton-cuenta.con-sesion span { display: none; }  /* con cuenta: solo el icono */
 @media (max-width: 480px) { .boton-cuenta { padding: 9px; } .boton-cuenta span { display: none; } }
+
+/* invitación a crear cuenta: bajo la cabecera, solo en el inicio y sin cuenta */
+/* banda de lado a lado: el fondo se alarga con una sombra recortada, que no ensancha la página */
+.banner-cuenta { display: flex; align-items: center; gap: 8px; background: var(--acento-suave); box-shadow: 0 0 0 100vmax var(--acento-suave); clip-path: inset(0 -100vmax); font-size: 15px; line-height: 1.3; }
+.banner-cuenta span { flex: 1; min-width: 0; }
+.banner-cuenta a { display: inline-block; padding: 12px 0; color: var(--acento); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.banner-cuenta button { flex: none; width: 44px; height: 44px; margin-right: -13px; border: 0; padding: 0; display: grid; place-items: center; background: none; color: var(--tinta-2); cursor: pointer; }
+@media (max-width: 350px) { .banner-cuenta { gap: 0; font-size: 14px; } }
+.dentro ~ .banner-cuenta { display: none; }
 
 /* cuenta */
 [hidden] { display: none !important; }
@@ -230,12 +239,9 @@ details.fuentes summary { font-size: 14px; }
 .dentro ~ footer { display: none; }
 footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--tinta-2); display: grid; gap: 10px; }
 footer b { font-weight: 500; }
-footer details summary { font-size: 13px; }
-footer details.mas-info { margin-top: 2px; }
 /* si el inicio ya avisa arriba, no se repite en el pie */
 main:has(.aviso-copia-inicio) ~ footer #pie-cuenta { display: none; }
 #pie-cuenta a { color: var(--acento); font-size: 15px; font-weight: 500; text-decoration: none; }
-footer details p { margin: 6px 0 0; }
 @media (prefers-reduced-motion: no-preference) { ol.ops button, button.grande, .progreso i { transition: background-color .15s, border-color .15s, width .25s; } }
 
 /* --- web (OpenOposiciones) --- */
@@ -251,13 +257,15 @@ img { max-width: 100%; }
 .dentro .logo { display: none; }
 footer a { color: var(--acento); text-decoration: none; }
 footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
-/* tarjeta de instalar: en el inicio, hasta que se instala */
-.instalar { display: grid; grid-template-columns: 36px 1fr; gap: 2px 12px; align-items: center; margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; background: var(--acento-suave); }
-.instalar img { width: 36px; height: 36px; border-radius: 8px; grid-row: span 2; }
-.instalar b { font-size: 15px; font-weight: 500; color: var(--tinta); }
-.instalar span { font-size: 13px; line-height: 1.35; color: var(--tinta-2); }
-.instalar a.boton { grid-column: 1 / -1; margin-top: 8px; text-align: center; text-decoration: none; font: 500 17px var(--f-texto); color: var(--sobre-acento); background: var(--acento); border-radius: 12px; padding: 12px 16px; }
-.instalar button { grid-column: 1 / -1; margin-top: 8px; font: 500 17px var(--f-texto); color: var(--sobre-acento); background: var(--acento); border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
+/* instalar: en el inicio, hasta que se instala */
+.instalar { margin-bottom: 12px; }
+.instalar .boton { display: grid; grid-template-columns: 28px 1fr; gap: 0 12px; align-items: center; width: 100%; border: 0; border-radius: 14px; padding: 11px 14px; text-align: left; text-decoration: none; font: 400 13px/1.35 var(--f-texto); color: var(--tinta-2); background: var(--acento-suave); cursor: pointer; }
+.instalar .boton svg { grid-row: span 2; color: var(--acento); }
+.instalar .boton b { font-size: 16px; color: var(--tinta); }
+.instalar ol { margin: 12px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.instalar ol svg { vertical-align: -4px; }  /* sin color: es un dibujo de lo que hay que buscar, no un botón */
+.instalar p { margin: 10px 0 0; font-size: 14px; color: var(--tinta-2); }
+.instalar p a { color: var(--acento); text-decoration: none; }
 </style>
 </head>
 <body>
@@ -265,32 +273,29 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=e683880ca4" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=01c0f4c48e" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
+  <div class="banner-cuenta" id="banner-cuenta" hidden>
+    <span><a href="#cuenta" id="banner-crear">Crea una cuenta</a> y guarda tu progreso</span>
+    <button type="button" id="banner-cerrar" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <p class="aviso-copia" id="aviso-guardar" role="alert" hidden>No se puede guardar tu progreso en este dispositivo. Libera espacio o sal del modo privado del navegador.</p>
   <main id="vista"></main>
-  <section class="instalar" id="instalar" hidden aria-label="Instalar la app">
-    <img src="iconos/icono-192.png?v=e683880ca4" alt="">
-    <b>Instálala en tu móvil</b>
-    <span id="i-ios">Pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela siempre desde el icono para no perder tu progreso.</span>
-    <span id="i-android">Menú ⋮ del navegador → «Instalar app» o «Añadir a pantalla de inicio». Funciona sin conexión.</span>
-    <span id="i-pc">Tenla como una app más en este ordenador. Funciona sin conexión.</span>
-    <span id="i-dentro" hidden></span>
-    <button type="button" id="i-boton" hidden>Instalar</button>
-    <a id="i-abrir" class="boton" hidden>Abrir en Chrome</a>
+  <section class="instalar" id="instalar" hidden aria-label="Instalar la aplicación">
+    <button type="button" class="boton" id="i-boton"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><b>Instala la aplicación</b><span>Funciona sin conexión</span></button>
+    <a class="boton" id="i-abrir" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><b>Instala la aplicación</b><span>Se abre en Chrome</span></a>
+    <div id="i-pasos" hidden>
+      <ol><li>En la barra del navegador, pulsa Compartir <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg> (si no lo ves, pulsa antes ···).</li><li>Elige «Añadir a pantalla de inicio».</li></ol>
+      <p id="i-sin-cuenta">Tu progreso de Safari no pasa a la aplicación: <a href="#cuenta">crea antes una cuenta</a>.</p>
+    </div>
   </section>
   
 
   <footer>
     <div id="pie-cuenta"></div>
-    <div class="enlaces"><a href="como-funciona.html">Cómo funciona</a><a href="privacidad.html">Privacidad</a><a href="como-funciona.html#contacto">Contacto</a><a href="fisioterapia-ope-preguntas.apkg">Mazo de Anki</a></div>
-    <details class="mas-info"><summary>De dónde salen las preguntas</summary>
-      <p>Cuadernillos y plantillas publicados por cada administración (servicios de salud, consejerías y otras administraciones). Cada pregunta indica de qué examen sale. Respuesta según la plantilla definitiva cuando existe; si el tribunal solo publicó la provisional, se usa esa sin las anuladas que constan.</p>
-      <p>Página independiente, sin relación con ninguna administración. Las leyes y la evidencia cambian: ante una duda, manda la fuente actual.</p>
-      <p id="generado"></p>
-    </details>
+    <div class="enlaces"><a href="como-funciona.html">Preguntas frecuentes</a></div>
   </footer>
 </div>
 
@@ -451,8 +456,6 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");  // 6.410 (toLocaleString no agrupa los miles con 4 cifras)
 
-  $("#generado").textContent = `Banco generado el ${new Date(B.generado).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}.`;
-
   // ---------- filtros: solo para estudiar desde «Por temas» (Estudiar y Preguntas al azar usan todo el banco) ----------
   const SIN_FILTRO = { tema: "", org: "", desde: ANIOS[0], hasta: ANIOS[ANIOS.length - 1], texto: "", nuevas: false, fallos: false, general: true };
   let filtro = { ...SIN_FILTRO };   // el que se está editando en «Por temas» (se recuerda)
@@ -525,7 +528,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     const vistas = mias.length;
     let ac = 0, tot = 0; mias.forEach(r => { ac += r[1]; tot += r[0]; });
     const nt = Q.filter(q => toca(q.id)).length;
-    trasCuentaClasif = false;
+    trasCuentaClasif = false; bannerInicio();
     pantalla(`<section class="panel inicio${vistas ? "" : " nueva"}">
       <h2>Fisioterapia · OPE SERMAS 2026</h2>
       ${vistas ? `<div class="cifras-inicio"><span id="cifras"><b>${num(vistas)}/${num(Q.length)}</b> preguntas oficiales</span><span><b>${Math.round(100 * ac / tot)} %</b> aciertos</span><span><b>${num(nt)}</b> por repasar</span></div>` : ""}
@@ -1018,20 +1021,41 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     b.setAttribute("aria-label", ses ? `Mi cuenta (${ses.usuario})` : "Mi cuenta: crear una cuenta o entrar");
     $("#pie-cuenta").innerHTML = !SINC
       ? 'Tu progreso se guarda solo en este dispositivo y <b>se borra si borras los datos del navegador o desinstalas la app</b>. Para estudiar durante meses, mejor el <a href="como-funciona.html#anki">mazo de Anki</a>.'
-      : ses ? "" : '<a href="#cuenta">Crea una cuenta para no perder el progreso</a>';
+      : "";
+    pintarBanner();
   }
+  // ---- invitación a crear cuenta (bajo la cabecera del inicio): al cerrarla, vuelve a los 7 días ----
+  // Se cuenta cuántas veces se ve, se cierra, se pulsa y acaba en una cuenta: solo totales, los envía el contador de scripts/web.py.
+  const BANNER = CLAVE + "-banner", BANNER_DIAS = 7;
+  const contar = nombre => { (window.CONTAR = window.CONTAR || []).push(nombre); };
+  let bannerVisto = false, bannerCerrado = 0, desdeBanner = false;
+  try { bannerCerrado = Number(localStorage.getItem(BANNER)) || 0; } catch (e) {}
+  function pintarBanner() {
+    let tuvoCuenta = false; try { tuvoCuenta = !!localStorage.getItem(CLAVE + "-usuario"); } catch (e) {}
+    $("#banner-cuenta").hidden = !SINC || !!ses || !!avisoSesion || tuvoCuenta || Math.abs(Date.now() - bannerCerrado) < BANNER_DIAS * 86400000;
+  }
+  function bannerInicio() {
+    desdeBanner = false; pintarBanner();
+    if (!bannerVisto && !$("#banner-cuenta").hidden) { bannerVisto = true; contar("banner-cuenta-visto"); }
+  }
+  $("#banner-cerrar").addEventListener("click", () => {
+    bannerCerrado = Date.now();
+    try { localStorage.setItem(BANNER, String(bannerCerrado)); } catch (e) {}
+    pintarBanner(); contar("banner-cuenta-cerrado");
+  });
+  $("#banner-crear").addEventListener("click", () => contar("banner-cuenta-pulsado"));
   function avisoInicio(vistas) {
     if (!SINC) return vistas >= 30 ? `<p class="aviso-copia-inicio">Tu progreso solo está en este navegador. Para estudiar durante meses, mejor <a href="como-funciona.html#anki">el mazo de Anki</a>.</p>` : "";
     if (avisoSesion) return `<p class="aviso-copia-inicio mal">${esc(avisoSesion)} <a href="#cuenta">${/vuelve a entrar/.test(avisoSesion) ? "Entrar" : "Mi cuenta"}</a></p>`;
     if (ses) return `<p class="aviso-copia-inicio${errorSinc ? " mal" : ""}" data-estado-sinc="corto">${textoEstado(true)}</p>`;
-    return vistas >= 30 ? `<p class="aviso-copia-inicio"><a href="#cuenta">Crea una cuenta para no perder el progreso</a></p>` : "";
+    return "";   // sin cuenta: ya invita el aviso de debajo de la cabecera
   }
   function avisoProgreso() {
     if (!SINC) return `<div class="aviso-copia"><b>Este progreso no tiene copia.</b> Vive solo en este navegador: si borras sus datos, desinstalas la app o cambias de móvil, se pierde. Si vas a estudiar durante meses, usa el <a href="como-funciona.html#anki">mazo de Anki</a>.</div>`;
     if (ses) return `<div class="aviso-copia" data-estado-sinc="corto">${textoEstado(true)}</div>`;
     return `<div class="aviso-copia"><b>Este progreso no tiene copia.</b> Vive solo en este navegador: si borras sus datos, desinstalas la app o cambias de móvil, se pierde. <a href="#cuenta">Crea una cuenta gratis</a>: sin email ni datos personales.</div>`;
   }
-  document.addEventListener("click", e => { if (e.target.closest('a[href="#cuenta"]')) { e.preventDefault(); trasCuentaClasif = false; if (SINC) cuenta(); } });
+  document.addEventListener("click", e => { if (e.target.closest('a[href="#cuenta"]')) { e.preventDefault(); trasCuentaClasif = false; desdeBanner = !!e.target.closest("#banner-cuenta"); if (SINC) cuenta(); } });
   const irInicio = $("#ir-inicio");   // el logo y el título (los pone scripts/web.py) vuelven al inicio
   if (irInicio) irInicio.addEventListener("click", e => { e.preventDefault(); if (irInicio.hasAttribute("href")) inicio(); });
 
@@ -1146,6 +1170,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
             await api("POST", "/cuenta", { cuerpo: { id, sal: b64(sal), ver_clave: pc.ver, ver_rec: pr.ver, env_clave: await cripto.cifrar(pc.llave, K), env_rec: await cripto.cifrar(pr.llave, K), datos } });
           });
           nuevaSesion({ usuario, id, sal: b64(sal), token: pc.token, k: b64(K), ver: 1 });
+          if (desdeBanner) { desdeBanner = false; contar("banner-cuenta-creada"); }
           unido = true;   // la cuenta acaba de crearse con lo de aquí
           localStorage.setItem(CLAVE + "-usuario", usuario);
           return mostrarCodigo(codigo, "nueva");
@@ -1524,7 +1549,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   // que el navegador no borre el progreso por falta de espacio
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  // Tarjeta «Instálala en tu móvil»: solo en el inicio y mientras no esté instalada.
+  // Botón «Instala la aplicación»: solo en el inicio, mientras no esté instalada y si aquí se puede instalar.
   const $ = id => document.getElementById(id);
   const caja = $("instalar"), boton = $("i-boton");
   let instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1535,26 +1560,26 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const app = /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua) ? "Facebook" : /Telegram/i.test(ua) ? "Telegram"
     : /LinkedInApp/i.test(ua) ? "LinkedIn" : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? "TikTok" : /\bLine\//.test(ua) ? "LINE"
     : (android && /; wv\)/.test(ua)) ? "otra app" : "";
-  $("i-ios").hidden = !ios || !!app; $("i-android").hidden = !android || !!app; $("i-pc").hidden = ios || android || !!app;
-  if (app) {
-    $("i-dentro").hidden = false;
-    $("i-dentro").textContent = `La has abierto dentro de ${app === "otra app" ? "otra app" : app}: desde aquí no se puede instalar. `
-      + (ios ? "Toca el menú (··· o el icono de compartir) y elige «Abrir en Safari»." : "Toca el menú ⋮ y elige «Abrir en Chrome» o «Abrir en el navegador».");
-    if (android) {  // en Android, un botón que la abre directamente en Chrome
-      // Solo la dirección fija y el nombre del grupo ya limpio: nada que venga tal cual de la URL (evita colar otro «#Intent;…» con un enlace preparado).
-      const g = (new URLSearchParams(location.search).get("g") || "").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
-      const url = "openoposiciones.github.io/" + (g ? "?g=" + g : "");
-      $("i-abrir").href = "intent://" + url + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent("https://" + url) + ";end";
-      const a = $("i-abrir");
-      a.hidden = false;
-    }
+  if (app && android) {  // un botón que la abre directamente en Chrome
+    // Solo la dirección fija y el nombre del grupo ya limpio: nada que venga tal cual de la URL (evita colar otro «#Intent;…» con un enlace preparado).
+    const g = (new URLSearchParams(location.search).get("g") || "").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
+    const url = "openoposiciones.github.io/" + (g ? "?g=" + g : "");
+    $("i-abrir").href = "intent://" + url + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent("https://" + url) + ";end";
+    $("i-abrir").hidden = false; boton.hidden = true;
   }
   let aviso = null;
-  const actualizar = () => { caja.hidden = instalada || !document.querySelector("#vista .inicio") || !(ios || android || aviso || app); };
+  const contar = nombre => { (window.CONTAR = window.CONTAR || []).push(nombre); };   // solo totales: los envía el contador
+  const actualizar = () => { caja.hidden = instalada || !document.querySelector("#vista .inicio") || !(app ? android : ios || aviso);
+    $("i-sin-cuenta").hidden = !true || !!localStorage.getItem("banco-fisio-ope-v1-sinc"); };
   new MutationObserver(actualizar).observe($("vista"), { childList: true });
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; boton.hidden = ios || !!app; actualizar(); });
-  boton.addEventListener("click", async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; boton.hidden = true; });
-  addEventListener("appinstalled", () => { instalada = true; actualizar(); });
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; actualizar(); });
+  boton.addEventListener("click", async () => {
+    if (ios) { const p = $("i-pasos"); p.hidden = !p.hidden; boton.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) contar("instalar-pulsado"); return; }
+    const a = aviso; aviso = null;   // el permiso del navegador vale para una vez; si dice que no, el botón vuelve cuando el navegador lo permita
+    if (a) { contar("instalar-pulsado"); a.prompt(); await a.userChoice; actualizar(); }
+  });
+  if (ios) boton.setAttribute("aria-expanded", "false");
+  addEventListener("appinstalled", () => { contar("instalar-hecho"); instalada = true; actualizar(); });
   actualizar();
 })();
 </script>
@@ -1574,6 +1599,10 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   document.addEventListener("click", e => {
     if (!empezado && e.target.closest("#estudiar, #ir-azar, #f-ir")) { empezado = true; contar("empezo-a-estudiar", true); }
   }, true);
+  // lo que apunta la app (el aviso de crear cuenta e instalar): lo que ya esperaba y lo que venga después
+  const espera = window.CONTAR || [];
+  window.CONTAR = { push: nombre => contar(nombre, true) };
+  espera.forEach(nombre => contar(nombre, true));
 })();
 </script>
 </body>

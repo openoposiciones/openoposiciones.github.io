@@ -1,6 +1,6 @@
 // Generado por scripts/web.py. Cambia de versión con cada publicación y descarta la caché anterior.
-const CACHE = "openoposiciones-e683880ca4-4ba90a532f-c0f16d3a55";
-const PRECACHE = ["./", "index.html", "banco.js?v=443b75414a", "explicaciones.js?v=4ba90a532f", "temas.js?v=c0f16d3a55", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=e683880ca4", "iconos/favicon-32.png", "iconos/favicon-32.png?v=e683880ca4", "iconos/icono-192.png", "iconos/icono-192.png?v=e683880ca4", "iconos/icono-512.png", "iconos/icono-512.png?v=e683880ca4"];
+const CACHE = "openoposiciones-01c0f4c48e-4ba90a532f-c0f16d3a55";
+const PRECACHE = ["./", "index.html", "banco.js?v=443b75414a", "explicaciones.js?v=4ba90a532f", "temas.js?v=c0f16d3a55", "privacidad.html", "como-funciona.html", "manifest.webmanifest", "iconos/apple-touch-icon.png", "iconos/apple-touch-icon.png?v=01c0f4c48e", "iconos/favicon-32.png", "iconos/favicon-32.png?v=01c0f4c48e", "iconos/icono-192.png", "iconos/icono-192.png?v=01c0f4c48e", "iconos/icono-512.png", "iconos/icono-512.png?v=01c0f4c48e"];
 self.addEventListener("install", e => {
   // lo que lleva versión (?v=) y ya estaba en la caché anterior se copia: solo se descarga lo que ha cambiado
   // La versión de los .js es la huella de su contenido: si no coincide (llegó mal o a medias), se pide otra vez y, si sigue

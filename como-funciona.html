@@ -7,32 +7,83 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://openoposiciones.goatcounter.com/count; font-src 'self'; connect-src 'self' https://openoposiciones-sinc.openoposiciones-sinc.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 
-<title>Cómo funciona · OpenOposiciones</title>
+<title>Preguntas frecuentes · OpenOposiciones</title>
 <script>try { const t = localStorage.getItem("banco-fisio-ope-v1-tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-:root { --papel: #ffffff; --tinta: #1c1c1e; --tinta-2: #6e6e73; --acento: #3d6fa6; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --papel: #000000; --tinta: #f5f5f7; --tinta-2: #98989f; --acento: #8fb3dc; color-scheme: dark; } }
-:root[data-theme="dark"] { --papel: #000000; --tinta: #f5f5f7; --tinta-2: #98989f; --acento: #8fb3dc; color-scheme: dark; }
-body { margin: 0; background: var(--papel); color: var(--tinta); -webkit-font-smoothing: antialiased;
-  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 48px max(20px, env(safe-area-inset-left, 0px)); }
-main { max-width: 36rem; margin: 0 auto; }
-h1 { font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; margin: 8px 0 16px; }
-h2 { font-size: 19px; font-weight: 600; margin: 28px 0 6px; }
+/* Estilo nativo: la letra del sistema (San Francisco en iPhone, Roboto en Android), blanco y negro y un solo azul suave (el verde, solo para la respuesta correcta). */
+:root {
+  --papel: #ffffff;       /* fondo */
+  --hoja: #ffffff;        /* superficies */
+  --relleno: #f2f2f7;     /* botones grises, opciones, campos */
+  --relleno-2: #e8e8ed;   /* al pulsar */
+  --tinta: #1c1c1e;
+  --tinta-2: #6e6e73;
+  --linea: #e3e3e8;
+  --acento: #3d6fa6;      /* azul suave */
+  --sobre-acento: #ffffff;
+  --acento-suave: #ebf1f8;
+  --ok: #1a8a4a; --ok-suave: #e6f4ec;
+  --mal: #d1242f; --mal-suave: #fdecec;
+  --aviso: #a05a00;
+  --f-texto: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-titulo: var(--f-texto);
+  --f-dato: var(--f-texto);
+  --radio: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #000000; --hoja: #000000; --relleno: #1c1c1e; --relleno-2: #2c2c2e;
+    --tinta: #f5f5f7; --tinta-2: #98989f; --linea: #2c2c2e;
+    --acento: #8fb3dc; --sobre-acento: #0c1622; --acento-suave: #16212e;
+    --ok: #34c46d; --ok-suave: #0f2a1a; --mal: #ff6b6b; --mal-suave: #2e1214; --aviso: #ffb340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #000000; --hoja: #000000; --relleno: #1c1c1e; --relleno-2: #2c2c2e;
+  --tinta: #f5f5f7; --tinta-2: #98989f; --linea: #2c2c2e;
+  --acento: #8fb3dc; --sobre-acento: #0c1622; --acento-suave: #16212e;
+  --ok: #34c46d; --ok-suave: #0f2a1a; --mal: #ff6b6b; --mal-suave: #2e1214; --aviso: #ffb340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--papel); color: var(--tinta); }
+body { font: 17px/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 0 16px; }
+.envoltura { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papel); }
+
+header.cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papel); box-shadow: 0 0 0 100vmax var(--papel); clip-path: inset(0 -100vmax); /* de lado a lado: tapa la banda de crear cuenta al bajar */ padding-block: 12px; display: flex; align-items: center; gap: 10px; }
+h1 { font: 600 clamp(18px, 5.2vw, 22px)/1.25 var(--f-titulo); letter-spacing: -.02em; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.01em; margin: 0; }
+.cab-salir button, .cab-salir a { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px -4px -12px; border: 0; border-radius: 999px; padding: 0; background: none; color: var(--acento); cursor: pointer; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+main { padding-block: 12px 32px; }
+h2 { font-size: 19px; margin: 28px 0 6px; }
+main > :first-child { margin-top: 0; }
 b, strong { font-weight: 500; }
 a { color: var(--acento); text-decoration: none; }
+details { border-bottom: 1px solid var(--linea); scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 0; font-weight: 500; line-height: 1.3; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0; border: solid var(--tinta-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+details > div { padding-bottom: 16px; }
+details > div > :first-child { margin-top: 0; } details > div > :last-child { margin-bottom: 0; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .nota { color: var(--tinta-2); font-size: 14px; }
 ul, ol { padding-left: 1.3em; } li { margin: 4px 0; }
 </style>
 </head>
 <body>
+<div class="envoltura">
+<header class="cab dentro"><div class="cab-salir"><a href="./" aria-label="Volver al inicio" title="Volver al inicio"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div><h1>Preguntas frecuentes</h1></header>
 <main>
-<p><a href="./">← Volver a las preguntas</a></p>
-<h1>Cómo funciona</h1>
 
 <p>OpenOposiciones es un test gratuito para preparar la <b>OPE de Fisioterapia del SERMAS 2026</b> con preguntas de exámenes oficiales. Sin anuncios. La cuenta es opcional y sin datos personales.</p>
 
-<h2>De dónde salen las preguntas</h2>
+<details><summary>¿De dónde salen las preguntas?</summary><div>
 <ul>
 <li><b>6.506 preguntas</b> de <b>77 exámenes</b> (2012–2026) de servicios de salud y otras administraciones con plazas de fisioterapeuta.</li>
 <li>De cada examen, el cuadernillo y la <b>plantilla oficial de respuestas</b> que publicó el tribunal, tal cual: la definitiva si existe; si no, la provisional.</li>
@@ -41,17 +92,8 @@ ul, ol { padding-left: 1.3em; } li { margin: 4px 0; }
 <li>Si una pregunta salió en varios exámenes, aparece una vez con todos sus exámenes (937 repeticiones unidas). Cada pregunta dice de qué examen sale.</li>
 <li>Se quedaron fuera exámenes sin plantilla oficial publicada, solo en catalán o escaneados de forma ilegible.</li>
 </ul>
-
-<h2>Cómo se decide la relevancia</h2>
-<p><b>Estudiar</b> empieza por las preguntas con más puntos de relevancia:</p>
-<ul>
-<li><b>+3</b> si salió en un examen del SERMAS (<b>+2</b> si fue en otra convocatoria de la Comunidad de Madrid).</li>
-<li><b>+2</b> por cada convocatoria distinta más en la que ha caído. Cuenta también si la pregunta es casi igual (al menos un 80 % de palabras en común y la misma respuesta).</li>
-<li><b>Hasta +3</b> por lo reciente: 0 si es de 2012, 3 si es de 2026.</li>
-</ul>
-<p>La idea: lo que más se repite, lo que pregunta el SERMAS y lo reciente es lo que más probabilidades tiene de volver a caer. Es un criterio razonable, no una predicción.</p>
-
-<h2>Cómo elige las preguntas</h2>
+</div></details>
+<details><summary>¿Cómo se eligen las preguntas?</summary><div>
 <ul>
 <li><b>Estudiar</b> funciona con <b>repaso espaciado</b>, como Anki:
   <ul>
@@ -63,18 +105,24 @@ ul, ol { padding-left: 1.3em; } li { margin: 4px 0; }
 <li><b>Por temas</b>: elige tema, convocatoria, años, una palabra, solo nuevas o solo tus fallos. Estudias solo esas preguntas, con el mismo repaso espaciado. Guárdalo en <b>favoritos</b> para tenerlo a mano en esa misma pantalla. Estudiar y Preguntas al azar usan siempre todo el banco.</li>
 <li>Los temas se asignan automáticamente por palabras clave: alguna pregunta puede estar en un tema que no es el suyo.</li>
 </ul>
-
-<h2>Dónde se guarda tu progreso</h2>
+</div></details>
+<details><summary>¿Cómo se decide la relevancia?</summary><div>
+<p><b>Estudiar</b> empieza por las preguntas con más puntos de relevancia:</p>
+<ul>
+<li><b>+3</b> si salió en un examen del SERMAS (<b>+2</b> si fue en otra convocatoria de la Comunidad de Madrid).</li>
+<li><b>+2</b> por cada convocatoria distinta más en la que ha caído. Cuenta también si la pregunta es casi igual (al menos un 80 % de palabras en común y la misma respuesta).</li>
+<li><b>Hasta +3</b> por lo reciente: 0 si es de 2012, 3 si es de 2026.</li>
+</ul>
+<p>La idea: lo que más se repite, lo que pregunta el SERMAS y lo reciente es lo que más probabilidades tiene de volver a caer. Es un criterio razonable, no una predicción.</p>
+</div></details>
+<details><summary>¿Dónde se guarda mi progreso?</summary><div>
 <p>Por cada pregunta se guarda cuántas veces la has visto, acertado y fallado, y también tus filtros. Puedes usar la web de dos formas:</p>
 <ul>
 <li><b>Sin cuenta</b>: todo se queda <b>solo en tu dispositivo</b>, en el almacenamiento del navegador, y no se envía a ningún sitio. <b>Se borra si borras los datos del navegador, desinstalas la app o cambias de móvil.</b></li>
-<li><b>Con cuenta</b> (opcional y gratis): se guarda además en el servidor de la web, sin que nadie más pueda verlo. No se pierde y lo tienes en el móvil y en el ordenador. Más abajo, <a href="#cuenta">cómo funciona</a>.</li>
+<li><b>Con cuenta</b> (opcional y gratis): se guarda además en el servidor de la web, sin que nadie más pueda verlo. No se pierde y lo tienes en el móvil y en el ordenador. <a href="#cuenta">Cómo funciona la cuenta</a>.</li>
 <li>No hay cookies ni publicidad. Solo se cuenta cuántas visitas hay, sin saber de quién (ver Privacidad).</li>
-<li>En iPhone, instálala (Compartir → «Añadir a pantalla de inicio») y úsala siempre desde el icono: Safari y la app guardan el progreso por separado, y Safari lo borra si no entras en 7 días. Con una cuenta, lo recuperas al entrar.</li>
 </ul>
-<p>Más detalles en <a href="privacidad.html">Privacidad y aviso legal</a>.</p>
-
-<h2 id="cuenta">Guarda tu progreso: cuenta opcional</h2>
+</div></details><details id="cuenta"><summary>¿Cómo funciona la cuenta?</summary><div>
 <p>Si vas a prepararte durante meses, crea una cuenta: tu progreso <b>no se pierde</b> y lo usas <b>en todos tus dispositivos</b>.</p>
 <ul>
 <li><b>Cómo</b>: en la web, <a href="./#cuenta">Mi cuenta</a> → «Crear cuenta», con un usuario que te inventes y una contraseña. En tu otro dispositivo, «Mi cuenta» → «Ya tengo cuenta». Tu progreso se guarda solo, sin que tengas que hacer nada.</li>
@@ -85,21 +133,39 @@ ul, ol { padding-left: 1.3em; } li { margin: 4px 0; }
 <li><b>Si borras tu progreso sin querer</b>: en «Mi progreso» puedes recuperarlo durante 7 días.</li>
 <li>Puedes cerrar sesión o borrar tu cuenta cuando quieras desde «Mi cuenta». Las cuentas sin usar en 2 años se borran.</li>
 </ul>
-
-<h2 id="anki">También en Anki</h2>
+</div></details><details id="instalar"><summary>¿Cómo instalo la aplicación?</summary><div>
+<ul>
+<li><b>Android y ordenador</b>: en Chrome o Edge, pulsa «Instala la aplicación» en el inicio. Si no aparece, abre el menú ⋮ del navegador y elige «Instalar» o «Añadir a pantalla de inicio».</li>
+<li><b>iPhone</b>: en Safari, pulsa Compartir <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg> (si no lo ves, pulsa antes ···) y elige «Añadir a pantalla de inicio».</li>
+<li>Si has abierto la web dentro de otra app (Instagram, Telegram…), ábrela antes en tu navegador: desde ahí no se puede instalar.</li>
+</ul>
+<p>Una vez instalada, funciona sin conexión. En iPhone, úsala siempre desde el icono: Safari y la aplicación guardan el progreso por separado, y Safari lo borra si no entras en 7 días. Con una cuenta, lo recuperas al entrar.</p>
+</div></details><details id="anki"><summary>¿Puedo estudiar con Anki?</summary><div>
 <p>Si ya usas <b>Anki</b>, tienes las mismas 6.506 preguntas en un mazo, con su propio repaso espaciado y su sincronización con AnkiWeb. Gratis en Android (AnkiDroid), en el ordenador (Anki) y en el navegador (AnkiWeb); en iPhone, la app AnkiMobile es de pago. El progreso de Anki y el de esta web van por separado.</p>
 <p><a href="fisioterapia-ope-preguntas.apkg"><b>Descargar el mazo de Anki</b></a> (2 MB) y ábrelo con Anki.</p>
-
-<h2>Avisos</h2>
-<ul>
-<li>Las respuestas son las de la plantilla oficial, sin revisar. Las leyes y la evidencia cambian: ante una duda, manda la fuente actual.</li>
-<li>Web independiente, sin relación con el SERMAS ni con ninguna administración, servicio de salud o academia.</li>
-</ul>
-
-<h2 id="contacto">Contacto</h2>
+</div></details>
+<details><summary>¿Es una web oficial?</summary><div>
+<p>No. Es una web independiente y gratuita, sin relación con el SERMAS ni con ninguna administración, servicio de salud o academia.</p>
+<p>Las respuestas son las de la plantilla oficial de cada tribunal, sin revisar. Las leyes y la evidencia cambian: ante una duda, manda la fuente actual.</p>
+</div></details>
+<details id="privacidad"><summary>¿Qué datos se recogen?</summary><div>
+<p>Ningún dato personal: ni email, ni nombre, ni cookies. Solo se cuentan totales de visitas, sin saber de quién. Los detalles están en <a href="privacidad.html">Privacidad y aviso legal</a>.</p>
+</div></details>
+<details id="contacto"><summary>¿Cómo contacto?</summary><div>
 <p>Erratas, preguntas mal clasificadas, peticiones de retirada o sugerencias: <span id="correo" data-u="senoicisoponepo" data-d="moc.liamg">openoposiciones (arroba) gmail (punto) com</span><script>(() => { const e = document.getElementById("correo"); const r = s => s.split("").reverse().join(""); const c = r(e.dataset.u) + "@" + r(e.dataset.d); const a = document.createElement("a"); a.href = "mailto:" + c; a.textContent = c; e.replaceWith(a); })();</script>.</p>
+</div></details>
+<script>
+(() => {
+  // un enlace a una pregunta (#cuenta, #anki…) la abre; las demás siguen cerradas
+  const abrir = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView(); } };
+  addEventListener("hashchange", abrir);
+  document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) setTimeout(abrir); });
+  abrir();
+})();
+</script>
 
 <p class="nota">Actualizado: 2026-12-26.</p>
 </main>
+</div>
 </body>
 </html>
