@@ -6457,7 +6457,7 @@ window.EXPLICACIONES={
 "e79317f79714":"Con la suspensión vertical se hacen ejercicios conducidos, lanzados y mantenidos; los «exteroceptivos» no son un tipo de ejercicio en suspensión. Por eso es la D.",
 "f007b92db3e1":"La expansión del mapa cortical, la mascarada compensatoria y la adopción de la región homóloga son formas de neuroplasticidad; el «modelo lineal» no lo es. Por eso es la B.",
 "f357e43c1881":"Según la plantilla es la C: en el Garden III la fractura es completa y la cabeza femoral rota en el acetábulo, no queda en posición neutra.",
-"f5d455551817":"Según la plantilla es la A. Ojo: en una anquilosis verdadera no hay movimiento que recuperar; la mecanoterapia suele indicarse en rigideces articulares.",
+"f5d455551817":"En una anquilosis verdadera no hay movimiento que recuperar, así que no es una indicación de la mecanoterapia; las rigideces articulares sí lo son. Por eso es la A (la incorrecta).",
 "0bf13a167d71":"Los objetivos de un producto de apoyo son la eficacia, la seguridad y la comodidad en la tarea. Por eso es la D.",
 "0ca045ec5ac7":"Según la plantilla es la D: el retardo de consolidación depende sobre todo de factores biológicos y de la estabilidad de la fractura, mientras que la fisioterapia ayuda a prevenir o limitar las otras complicaciones.",
 "0ccff4442392":"Los efectos fisiológicos del masaje se dividen en mecánicos y reflejos. Por eso es la A.",
