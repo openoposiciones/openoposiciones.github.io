@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/favicon-32.png?v=f4f45650cc" sizes="32x32">
-<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=f4f45650cc">
+<link rel="icon" href="iconos/favicon-32.png?v=58472b7ab2" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png?v=58472b7ab2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OpenOposiciones">
@@ -121,6 +121,8 @@ button.prim, button.sec { font: 500 17px var(--f-texto); border-radius: var(--ra
 button.prim { background: var(--acento); color: var(--sobre-acento); }
 button.sec { background: var(--relleno); color: var(--tinta); }
 button.ancho { width: 100%; padding: 15px 18px; }
+.clasif-destacada { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: var(--acento-suave); }
+.clasif-destacada button { display: flex; align-items: center; justify-content: center; gap: 10px; }
 
 /* filtros */
 .filtros { display: grid; gap: 18px; }
@@ -274,7 +276,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
 <div class="envoltura">
   <header class="cab">
     <div class="cab-salir" id="cab-salir"></div>
-    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=f4f45650cc" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
+    <a href="./" class="ir-inicio" id="ir-inicio"><img src="iconos/icono-192.png?v=58472b7ab2" alt="Inicio" class="logo" width="36" height="36"><h1 id="titulo">openoposiciones</h1></a>
     <div class="cab-botones"><button type="button" class="boton-tema" id="boton-tema"></button><a href="#cuenta" class="boton-cuenta" id="boton-cuenta" hidden></a></div>
   </header>
 
@@ -446,6 +448,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     }
     r[3] = est.n;
     guardar();
+    contarSinCuenta50();
   };
   const fallada = id => est.q[id] && est.q[id][2] > 0;
   // le toca hoy: un fallo que ya puede volver o un repaso con fecha de hoy o anterior
@@ -544,7 +547,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
     $("#ir-azar").addEventListener("click", () => estudiar(true));
     $("#filtrar").addEventListener("click", filtrarVista);
     $("#ir-prog").addEventListener("click", progreso);
-    if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", () => { contar("clasificacion-pulsado"); clasificacion(); });
+    if ($("#ir-clasif-ini")) $("#ir-clasif-ini").addEventListener("click", () => { desdeMiCuenta = false; contar("clasificacion-pulsado"); clasificacion(); });
   }
   // inicio con clasificación: «Clasificación», con tu puesto de la semana si participas, y «Mi progreso»
   const I_PROG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>`;
@@ -1030,6 +1033,17 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   // Se cuenta cuántas veces se ve, se cierra, se pulsa y acaba en una cuenta: solo totales, los envía el contador de scripts/web.py.
   const BANNER = CLAVE + "-banner", BANNER_DIAS = 7;
   const contar = nombre => { (window.CONTAR = window.CONTAR || []).push(nombre); };
+  // cuánta gente estudia sin cuenta (solo totales): visitas que empiezan a estudiar sin ella y, una sola vez por
+  // dispositivo, quien llega a 50 preguntas: tiene un progreso que solo está ahí
+  let empezoSin = false;
+  document.addEventListener("click", e => {
+    if (!empezoSin && SINC && !ses && e.target.closest("#estudiar, #ir-azar, #f-ir")) { empezoSin = true; contar("empezo-sin-cuenta"); }
+  }, true);
+  function contarSinCuenta50() {
+    if (!SINC || ses || Object.keys(est.q).length < 50) return;
+    const k = CLAVE + "-sin-cuenta-50";
+    try { if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); contar("sin-cuenta-50"); } } catch (e) {}
+  }
   let bannerVisto = false, bannerCerrado = 0, desdeBanner = false;
   try { bannerCerrado = Number(localStorage.getItem(BANNER)) || 0; } catch (e) {}
   function pintarBanner() {
@@ -1245,6 +1259,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       ${mensaje ? `<p class="exito">${mensaje}</p>` : ""}
       <div class="estado-cuenta"><span><span class="marca-ok">✓</span> Guardado en la cuenta <b>${esc(ses.usuario)}</b></span><span class="s${errorSinc ? " mal" : ""}" data-estado-sinc>${textoEstado()}</span></div>
       <p class="letra-peq">Tu progreso se guarda solo mientras estudias, no tienes que hacer nada. Para usarlo en otro dispositivo, abre esta web allí y entra con el mismo usuario y contraseña.</p>
+      ${invitaCuenta() ? clasifDestacada() : ""}
       <div class="bloque"><h3>Seguridad</h3>
         <div class="lista-acciones">
           <button type="button" class="sec" id="s-clave">Cambiar contraseña</button>
@@ -1259,7 +1274,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
           <span class="nota" id="s-cod-nota"></span>
         </div>
       </div>
-      ${bloqueClasif()}
+      ${invitaCuenta() ? "" : bloqueClasif()}
       <div class="bloque"><h3>Sesión</h3>
         <div class="lista-acciones">
           <button type="button" class="sec" id="s-salir">Cerrar sesión en este dispositivo</button>
@@ -1270,7 +1285,11 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
       </div>
       <p class="letra-peq">Tu progreso es privado: solo tú puedes verlo, ni siquiera quien hace esta web. Las cuentas sin usar en 2 años se borran.${dentro() ? " En la clasificación solo se ven tu alias y cuántas preguntas llevas respondidas y acertadas." : ""} <a href="como-funciona.html#cuenta">Cómo funciona la cuenta</a></p>
     </section>`, "Mi cuenta");
-    if ($("#s-cl-entrar")) $("#s-cl-entrar").addEventListener("click", clasificacion);
+    if (invitaCuenta() && !clasifVista) { clasifVista = true; contar("mi-cuenta-clasif-visto"); }
+    if ($("#s-cl-entrar")) $("#s-cl-entrar").addEventListener("click", () => {
+      if (invitaCuenta()) { desdeMiCuenta = true; contar("mi-cuenta-clasif-pulsado"); }
+      clasificacion();
+    });
     if ($("#s-cl-alias")) $("#s-cl-alias").addEventListener("click", () => formAlias(true));
     if ($("#s-cl-salir")) $("#s-cl-salir").addEventListener("click", ev => salirClasif(ev.currentTarget, "#s-cl-nota"));
     const confirmar = (b, nota, txt, aviso) => { if (b.dataset.seguro) return true; b.dataset.seguro = "1"; b.textContent = txt; $(nota).textContent = aviso; return false; };
@@ -1405,6 +1424,13 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
   const CL_INVITAR = 10;   // respondidas
   const invitar = () => CLASIF && !est.clasif && Q.filter(q => est.q[q.id]).length >= CL_INVITAR;
 
+  // «Mi cuenta», para quien nunca ha participado: arriba y con el botón azul. Quien se salió ve el bloque normal, abajo.
+  let clasifVista = false, desdeMiCuenta = false;   // para contar (solo totales) si se ve, se pulsa y se acaba participando
+  const invitaCuenta = () => CLASIF && !est.clasif;
+  const clasifDestacada = () => `<div class="clasif-destacada">
+      <p>Mira tu puesto entre quienes preparan tu misma oposición.</p>
+      <button type="button" class="prim ancho" id="s-cl-entrar">${I_COPA}Entrar en la clasificación</button></div>`;
+
   function bloqueClasif() {
     if (!CLASIF) return "";
     return `<div class="bloque"><h3>Clasificación</h3>
@@ -1464,6 +1490,7 @@ footer .enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px
         ponerClasif(r.alias);
         if (cambiar) return cuentaConSesion("Alias cambiado.");
         contar("clasificacion-participa");
+        if (desdeMiCuenta) { desdeMiCuenta = false; contar("mi-cuenta-clasif-participa"); }
         clPeriodo = "total"; tablaClasif();   // al entrar, la semana está a cero: así se ve ya tu puesto
       } catch (e) {
         libre(b);
